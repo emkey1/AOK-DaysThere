@@ -33,6 +33,7 @@ final class Store {
     var photosStalled = false
     let isDemo: Bool
     let viewer = ViewerModel()
+    let copier = Copier()
 
     private var saved = Saved()
     private var places: [Cell: Place] = [:]

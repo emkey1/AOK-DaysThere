@@ -23,6 +23,7 @@ final class ViewerModel {
 
 struct ViewerWindow: View {
     let model: ViewerModel
+    let copier: Copier
     @Environment(\.dismissWindow) private var dismissWindow
 
     var body: some View {
@@ -34,6 +35,7 @@ struct ViewerWindow: View {
                                        description: Text("Double-click a photo in the main window."))
             }
         }
+        .overlay(alignment: .top) { CopyStatus(copier: copier) }
         .frame(minWidth: 480, minHeight: 360)
         .navigationTitle(model.current?.caption ?? "Photo")
         .toolbar {
@@ -41,6 +43,9 @@ struct ViewerWindow: View {
                 .keyboardShortcut(.leftArrow, modifiers: []).disabled(!model.hasPrevious)
             Button("Next", systemImage: "chevron.right") { model.step(1) }
                 .keyboardShortcut(.rightArrow, modifiers: []).disabled(!model.hasNext)
+            Button("Copy", systemImage: "doc.on.doc") { if let id = model.current?.id { copier.copy(id) } }
+                .keyboardShortcut("c").disabled(model.current == nil)
+                .help("Copy the photo, to paste into Finder, Mail or another app")
         }
         .background {
             Button("Close") { dismissWindow(id: "viewer") }.keyboardShortcut(.cancelAction).hidden()

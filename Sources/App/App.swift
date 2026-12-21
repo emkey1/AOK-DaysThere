@@ -9,11 +9,12 @@ struct WhereWasIApp: App {
         Window("Where Was I", id: "main") {
             ContentView(store: store)
                 .frame(minWidth: 860, minHeight: 620)
+                .overlay(alignment: .bottom) { CopyStatus(copier: store.copier) }
                 .task { await snapshotIfAsked() }
         }
         .defaultSize(width: 1160, height: 960)
 
-        Window("Photo", id: "viewer") { ViewerWindow(model: store.viewer) }
+        Window("Photo", id: "viewer") { ViewerWindow(model: store.viewer, copier: store.copier) }
             .defaultSize(width: 1100, height: 820)
             .defaultLaunchBehavior(.suppressed)
             .restorationBehavior(.disabled)

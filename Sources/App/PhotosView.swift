@@ -106,6 +106,7 @@ struct PhotoGrid: View {
                     .onTapGesture(count: 2) { open(photo) }
                     .contextMenu {
                         Button("Open") { open(photo) }
+                        Button("Copy") { store.copier.copy(photo.id) }
                         Divider()
                         Button("Not Mine, Ignore This Photo") { store.ignore(photo.id) }
                     }
