@@ -1,0 +1,32 @@
+# Where Was I
+
+A Mac app that reads the dates and locations in your Photos library and works out which country you were in each day. Needs macOS 26 or later and Xcode.
+
+    ./build.sh run     # build and open
+    swift test         # test the counting rules
+
+## How days are counted
+
+- A day counts for a country if any located photo was taken there that day, using the local date where it was taken. A travel day can count for two countries.
+- A day with no located photos is **likely** if the photos before and after are from the same country and the gap is no longer than the "Fill gaps up to" setting (14 days at first). Otherwise it is **unknown** and is not counted.
+- **Midnights** counts days that ended in the country. It needs the last photo before midnight and the next one after it to agree.
+- With no signal, phones stamp photos with an old position. The app goes by when that position was recorded, not when the photo was taken, so a stale position counts for the day you were really there.
+- Positions vaguer than 10 km are used only on days with nothing better.
+- Days that would need faster-than-airliner travel are flagged. The usual cause is a photo somebody else took.
+- States and counties use whatever Apple Maps calls them, such as England and Oxfordshire or Colorado and Denver County. A likely day is given a state or county only if the photos on both sides agree on it.
+- Photos over open water are counted as "at sea or in the air", not as a country, unless a photo on land within 22 km was taken less than a day apart.
+- Screenshots and shared albums are skipped. Photos added by other people to an iCloud Shared Photo Library cannot be told apart from yours, and neither can photos you saved from messages.
+
+You can correct any day by hand, and corrections beat photos.
+
+## Looking at photos
+
+Choose Photos at the top of the window to see everything from one country, state or county, grouped by day. Double-click a photo to open it. Left and right arrows move through the list, Esc closes, and pinching or double-clicking zooms.
+
+The viewer shows the best copy on this Mac. With Optimize Mac Storage on, that is often smaller than the original. The original is fetched from iCloud only when you click Download Original.
+
+## Privacy
+
+Photos never leave the Mac. To name places, the app sends Apple Maps the centre of each 1-2 km square that contains a photo, or a photo's position rounded to about 100 m when that centre is water. Near a land border this rounding can pick the wrong side.
+
+Looked-up places and corrections are saved in `~/Library/Application Support/WhereWasI/data.json`.

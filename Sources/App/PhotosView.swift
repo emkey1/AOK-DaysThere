@@ -1,0 +1,161 @@
+import Core
+import SwiftUI
+
+/// Every photo from one place, grouped by day, beside the list of countries.
+struct PhotosView: View {
+    let store: Store
+    let summary: Summary
+    let area: Area
+    let span: DaySpan
+    @Binding var selected: Day?
+    let choose: (Area, Bool) -> Void
+    @State private var size = 130.0
+
+    var body: some View {
+        let days = store.photos(in: area, span: span)
+        let total = days.reduce(0) { $0 + $1.photos.count }
+        HStack(spacing: 0) {
+            CountryList(summary: summary, allTime: store.allTime, area: area, choose: choose)
+                .padding(20)
+                .frame(width: 300)
+            Divider()
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(alignment: .firstTextBaseline, spacing: 12) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(area == .sea ? "At sea or in the air" : "Photos in \(area.inName)").font(.title2.weight(.semibold))
+                        Text("\(plural(total, "photo")) on \(plural(days.count, "day")), \(span.first.medium) to \(span.last.medium)")
+                            .foregroundStyle(Color.ink2)
+                    }
+                    Spacer()
+                    if area.state != nil {
+                        Button("Show All of \(inCountry(area.country))") { choose(Area(area.country), false) }
+                    }
+                    Slider(value: $size, in: 80...260) { Text("Size") }
+                        .labelsHidden().frame(width: 110).help("Thumbnail size")
+                }
+                .padding(20)
+                Divider()
+                if days.isEmpty {
+                    ContentUnavailableView("No photos here in these dates", systemImage: "photo",
+                                           description: Text("Try All photos in the Dates menu."))
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                } else {
+                    grid(days)
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        }
+        .background(Color.surface)
+    }
+
+    private func grid(_ days: [PhotoDay]) -> some View {
+        ScrollView {
+            LazyVStack(alignment: .leading, spacing: 20, pinnedViews: .sectionHeaders) {
+                ForEach(days) { group in
+                    Section {
+                        PhotoGrid(photos: group.photos, size: size, flagged: [], store: store) {
+                            // Arrow keys in the viewer run on into the days either side.
+                            days.flatMap(\.photos)
+                        }
+                        .padding(.horizontal, 20)
+                    } header: {
+                        header(group)
+                    }
+                }
+            }
+            .padding(.bottom, 20)
+        }
+        .id(area)   // start from the top for each place
+    }
+
+    private func header(_ group: PhotoDay) -> some View {
+        let cities = group.cities
+        return Button { selected = group.day } label: {
+            HStack(alignment: .firstTextBaseline, spacing: 10) {
+                Text(group.day.full).font(.headline)
+                Text(cities.prefix(3).joined(separator: ", ") + (cities.count > 3 ? " and \(cities.count - 3) more" : ""))
+                    .foregroundStyle(Color.ink2).lineLimit(1)
+                Spacer()
+                Text(plural(group.photos.count, "photo")).font(.callout).monospacedDigit().foregroundStyle(Color.ink2)
+            }
+            .padding(.horizontal, 20).padding(.vertical, 8)
+            .background(Color.surface)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .help("Show this day's details")
+    }
+}
+
+/// Thumbnails that open in the viewer on a double-click.
+struct PhotoGrid: View {
+    let photos: [Sighting]
+    let size: Double
+    let flagged: Set<String>
+    let store: Store
+    /// What the arrow keys step through once a photo is open.
+    let sequence: () -> [Sighting]
+    @Environment(\.openWindow) private var openWindow
+
+    var body: some View {
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: size), spacing: 4)], spacing: 4) {
+            ForEach(photos) { photo in
+                Thumbnail(sighting: photo, flagged: flagged.contains(photo.id))
+                    .onTapGesture(count: 2) { open(photo) }
+                    .contextMenu {
+                        Button("Open") { open(photo) }
+                        Divider()
+                        Button("Not Mine, Ignore This Photo") { store.ignore(photo.id) }
+                    }
+                    .accessibilityElement()
+                    .accessibilityLabel("Photo, \(photo.caption)")
+                    .accessibilityAddTraits(.isButton)
+                    .accessibilityAction { open(photo) }
+            }
+        }
+    }
+
+    private func open(_ photo: Sighting) {
+        store.viewer.show(photo, in: sequence())
+        openWindow(id: "viewer")
+    }
+}
+
+struct Thumbnail: View {
+    let sighting: Sighting
+    let flagged: Bool
+    @State private var image: NSImage?
+
+    var body: some View {
+        Color.elsewhere
+            .aspectRatio(1, contentMode: .fit)
+            .overlay { if let image { Image(nsImage: image).resizable().scaledToFill() } }
+            .clipShape(RoundedRectangle(cornerRadius: 4))
+            .overlay { if flagged { RoundedRectangle(cornerRadius: 4).strokeBorder(Color.warn, lineWidth: 3) } }
+            .overlay(alignment: .bottomTrailing) {
+                if sighting.staleHours != nil {
+                    Image(systemName: "clock.fill").foregroundStyle(.white, Color.ink2).padding(4)
+                }
+            }
+            .help(sighting.caption + (sighting.staleHours.map {
+                ". The phone had no signal and reused this position. It was here this day, and the photo was taken \(Int($0.rounded(.up))) hours later."
+            } ?? ""))
+            .contentShape(Rectangle())
+            .task(id: sighting.id) {
+                for await next in PhotoLoader.thumbnail(sighting.id, side: 320) { image = next }
+            }
+    }
+}
+
+extension Sighting {
+    /// Local date and time, then the place.
+    var caption: String {
+        var style = Date.FormatStyle(date: .abbreviated, time: .shortened)
+        if let secondsFromGMT, let zone = TimeZone(secondsFromGMT: secondsFromGMT) { style.timeZone = zone }
+        var place: [String] = []
+        for part in [city, area?.county, area?.state, area.map { countryName($0.country) }] {
+            if let part, !place.contains(part) { place.append(part) }
+        }
+        return date.formatted(style) + (place.isEmpty ? "" : ", " + place.joined(separator: ", "))
+    }
+}
