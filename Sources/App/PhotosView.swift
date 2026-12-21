@@ -100,7 +100,9 @@ struct PhotoGrid: View {
     var body: some View {
         LazyVGrid(columns: [GridItem(.adaptive(minimum: size), spacing: 4)], spacing: 4) {
             ForEach(photos) { photo in
-                Thumbnail(sighting: photo, flagged: flagged.contains(photo.id))
+                Thumbnail(sighting: photo, flagged: flagged.contains(photo.id)) {
+                    if store.photosStalled != $0 { store.photosStalled = $0 }
+                }
                     .onTapGesture(count: 2) { open(photo) }
                     .contextMenu {
                         Button("Open") { open(photo) }
@@ -124,6 +126,8 @@ struct PhotoGrid: View {
 struct Thumbnail: View {
     let sighting: Sighting
     let flagged: Bool
+    /// Told true when Photos doesn't answer, and false when it does.
+    let stalled: (Bool) -> Void
     @State private var image: NSImage?
 
     var body: some View {
@@ -142,7 +146,18 @@ struct Thumbnail: View {
             } ?? ""))
             .contentShape(Rectangle())
             .task(id: sighting.id) {
-                for await next in PhotoLoader.thumbnail(sighting.id, side: 320) { image = next }
+                let alarm = Task {
+                    try await Task.sleep(for: .seconds(15))
+                    stalled(true)
+                }
+                defer { alarm.cancel() }
+                for await next in PhotoLoader.thumbnail(sighting.id, side: 320) {
+                    if image == nil {
+                        alarm.cancel()
+                        stalled(false)
+                    }
+                    image = next
+                }
             }
     }
 }

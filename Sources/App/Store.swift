@@ -29,6 +29,8 @@ final class Store {
     private(set) var cellsTotal = 0
     private(set) var cellsDone = 0
     private(set) var notice: String?
+    /// Set when Photos has stopped answering requests for pictures.
+    var photosStalled = false
     let isDemo: Bool
     let viewer = ViewerModel()
 
@@ -96,6 +98,8 @@ final class Store {
 
         let result = await PhotoReader.read()
         guard !Task.isCancelled else { return }
+        PhotoLoader.assets.replace(with: result.assets)
+        photosStalled = false
         sightings = result.sightings
         examined = result.examined
         await rebuild()

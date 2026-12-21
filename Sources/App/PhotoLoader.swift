@@ -11,14 +11,20 @@ enum PhotoLoader {
         let originalInCloud: Bool
     }
 
-    private static func asset(_ id: String) async -> PHAsset? {
-        // Off the main thread: a grid of these would otherwise make scrolling stutter.
-        await Task.detached(priority: .userInitiated) {
-            PHAsset.fetchAssets(withLocalIdentifiers: [id], options: nil).firstObject
-        }.value
+    /// Photos found by the last scan.
+    ///
+    /// Looking them up one at a time instead means a blocking call to the Photos service for
+    /// each picture. If the service restarts, those calls can wait forever, and they use up
+    /// every thread the app has.
+    final class Assets: @unchecked Sendable {
+        private let lock = NSLock()
+        private var byID: [String: PHAsset] = [:]
+        func replace(with new: [String: PHAsset]) { lock.withLock { byID = new } }
+        subscript(id: String) -> PHAsset? { lock.withLock { byID[id] } }
     }
+    static let assets = Assets()
 
-    static func isVideo(_ id: String) async -> Bool { await asset(id)?.mediaType == .video }
+    static func isVideo(_ id: String) -> Bool { assets[id]?.mediaType == .video }
 
     /// A thumbnail: a blurry version at once, then a sharp one. Always available locally.
     static func thumbnail(_ id: String, side: CGFloat) -> AsyncStream<NSImage> {
@@ -29,8 +35,7 @@ enum PhotoLoader {
                     stream.finish()
                     return
                 }
-                // Scrolled past before the lookup finished: don't start the request at all.
-                guard let asset = await asset(id), !Task.isCancelled else { stream.finish(); return }
+                guard let asset = assets[id], !Task.isCancelled else { stream.finish(); return }
                 let options = PHImageRequestOptions()
                 options.deliveryMode = .opportunistic
                 options.resizeMode = .fast
@@ -57,7 +62,7 @@ enum PhotoLoader {
                     stream.yield(Loaded(image: await Demo.picture(id), originalInCloud: false))
                     return
                 }
-                guard let asset = await asset(id) else { return }
+                guard let asset = assets[id] else { return }
                 let quick = await request(asset, side: 320)
                 if let quick { stream.yield(Loaded(image: quick, originalInCloud: false)) }
                 if let full = await request(asset, side: nil, download: download, progress: progress) {
@@ -101,7 +106,7 @@ enum PhotoLoader {
     /// The video itself, or nil when it isn't on this Mac and `download` is false.
     static func video(_ id: String, download: Bool,
                       progress: (@Sendable (Double) -> Void)? = nil) async -> Clip? {
-        guard let asset = await asset(id) else { return nil }
+        guard let asset = assets[id] else { return nil }
         let options = PHVideoRequestOptions()
         options.isNetworkAccessAllowed = download
         options.deliveryMode = .automatic

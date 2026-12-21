@@ -352,4 +352,9 @@ func timeline(_ s: [Sighting], _ c: [Day: Correction] = [:], maxGap: Int = 14) -
         let t = timeline([shot("2026-06-01T18:00", newYork)])
         #expect(t[Day(2026, 6, 1)].sightings.first?.secondsFromGMT == -4 * 3600)
     }
+
+    @Test func repeatedCityNamesAreShownOnce() {
+        #expect(Timeline.tidy("Chichester, Chichester") == "Chichester")
+        #expect(Timeline.tidy("City of Westminster, London") == "City of Westminster, London")
+    }
 }

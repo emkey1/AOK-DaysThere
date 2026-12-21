@@ -283,6 +283,10 @@ private struct Status: View {
         if let notice = store.notice {
             Label(notice, systemImage: "exclamationmark.circle").font(.callout).foregroundStyle(Color.ink2)
         }
+        if store.photosStalled {
+            Label("Photos has stopped answering, so pictures may be missing. Your day counts aren't affected. Quit Where Was I and open it again.",
+                  systemImage: "exclamationmark.circle").font(.callout)
+        }
         if store.limitedAccess {
             Label("You shared only some photos with this app, so days will be missing. Allow full access in System Settings, Privacy & Security, Photos.",
                   systemImage: "exclamationmark.circle").font(.callout)

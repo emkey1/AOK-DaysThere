@@ -53,14 +53,15 @@ public final class Timeline: Sendable, Equatable {
             var s = s
             let there = s.whenThere(in: zone)
             s.staleHours = there.staleHours
-            s.city = place.city
+            let city = place.city.map(Self.tidy)
+            s.city = city
             s.secondsFromGMT = zone.secondsFromGMT(for: s.date)
             let day = Day(there.date, in: zone)
             guard day <= today + 1 else { continue }   // camera clock set in the future
             let area = place.country.map { country in
                 Area(country, place.state ?? place.county.flatMap { states[[country, $0]] }, place.county)
             } ?? .sea
-            located.append(Located(sighting: s, date: there.date, area: area, city: place.city, day: day))
+            located.append(Located(sighting: s, date: there.date, area: area, city: city, day: day))
         }
         // A rough position is better than none, but never argues with a good one.
         let wellPlaced = Set(located.lazy.filter { !$0.sighting.isRough }.map(\.day))
@@ -187,6 +188,13 @@ public final class Timeline: Sendable, Equatable {
             for c in mine.compactMap(\.city) where !cities.contains(c) { cities.append(c) }
             return Visit(country: country, cities: cities, photos: mine.count)
         }
+    }
+
+    /// Apple Maps sometimes repeats itself, as in "Chichester, Chichester".
+    static func tidy(_ city: String) -> String {
+        var parts: [String] = []
+        for part in city.components(separatedBy: ", ") where !parts.contains(part) { parts.append(part) }
+        return parts.joined(separator: ", ")
     }
 
     /// Good to about an hour when Apple Maps gives no time zone.

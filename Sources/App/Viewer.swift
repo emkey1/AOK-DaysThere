@@ -101,7 +101,7 @@ private struct FullPhoto: View {
         defer { loading = false; downloading = false }
         let report: @Sendable (Double) -> Void = { value in Task { @MainActor in progress = value } }
 
-        isVideo = photo.id.hasPrefix("demo") ? false : await PhotoLoader.isVideo(photo.id)
+        isVideo = PhotoLoader.isVideo(photo.id)
         if isVideo, let clip = await PhotoLoader.video(photo.id, download: download, progress: report) {
             guard !Task.isCancelled else { return }
             player = AVPlayer(playerItem: clip.item)
