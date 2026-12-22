@@ -31,9 +31,11 @@ struct CalendarView: View {
 
     private var legend: some View {
         HStack(spacing: 18) {
-            key(area == .sea ? countryName(Area.seaCode) : "In \(area.inName)") { DayFill(style: .here) }
+            key(area == .sea ? countryName(Area.seaCode) : area == .anywhere ? "Known place" : "In \(area.inName)") {
+                DayFill(style: .here)
+            }
             key("Likely, no photos that day") { DayFill(style: .likelyHere) }
-            key("Somewhere else") { DayFill(style: .elsewhere) }
+            if area != .anywhere { key("Somewhere else") { DayFill(style: .elsewhere) } }
             key("Unknown") { DayFill(style: .unknown) }
             key("Worth checking") { Circle().fill(Color.warn).frame(width: 7, height: 7) }
         }

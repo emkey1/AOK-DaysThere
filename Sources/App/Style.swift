@@ -25,6 +25,7 @@ extension Color {
 
 func countryName(_ code: String) -> String {
     if code == Area.seaCode { return "At sea or in the air" }
+    if code == Area.anywhereCode { return "Any" }
     return Locale.current.localizedString(forRegionCode: code) ?? code
 }
 
@@ -43,11 +44,26 @@ extension Area {
         return state ?? inCountry(country)
     }
     /// A heading for the days spent here.
-    var daysIn: String { self == .sea ? "Days at sea or in the air" : "Days in \(inName)" }
+    var daysIn: String {
+        switch self {
+        case .sea: "Days at sea or in the air"
+        case .anywhere: "Days with a known place"
+        default: "Days in \(inName)"
+        }
+    }
+    /// A heading for the photos taken here.
+    var photosIn: String {
+        switch self {
+        case .sea: "At sea or in the air"
+        case .anywhere: "Photos from everywhere"
+        default: "Photos in \(inName)"
+        }
+    }
 }
 
 func flag(_ code: String) -> String {
     if code == Area.seaCode { return "🌊" }
+    if code == Area.anywhereCode { return "🌍" }
     guard code.count == 2, code.allSatisfy({ $0.isASCII && $0.isUppercase }) else { return "" }
     return String(String.UnicodeScalarView(code.unicodeScalars.compactMap {
         UnicodeScalar(127397 + $0.value)

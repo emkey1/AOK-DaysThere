@@ -15,6 +15,7 @@ A Mac app that reads the dates and locations in your Photos library and works ou
 - Days that would need faster-than-airliner travel are flagged. The usual cause is a photo somebody else took.
 - States and counties use whatever Apple Maps calls them, such as England and Oxfordshire or Colorado and Denver County. A likely day is given a state or county only if the photos on both sides agree on it.
 - Photos over open water are counted as "at sea or in the air", not as a country, unless a photo on land within 22 km was taken less than a day apart.
+- On a ship, phones can take the ship's Wi-Fi for its home port. A far-off position between two that a ship could have sailed between, at least one of them on the water, is set aside and not counted.
 - Screenshots and shared albums are skipped. Photos added by other people to an iCloud Shared Photo Library cannot be told apart from yours, and neither can photos you saved from messages.
 
 You can correct any day by hand, including to "at sea or in the air", and corrections beat photos.

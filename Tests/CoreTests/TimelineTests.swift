@@ -208,6 +208,71 @@ func timeline(_ s: [Sighting], _ c: [Day: Correction] = [:], maxGap: Int = 14) -
         #expect(t[Day(2026, 6, 1)].midnight == "GB")
     }
 
+    /// Off New York, then a UK position from the ship's Wi-Fi, then New York.
+    @Test func shipWiFiPositionIsSetAside() {
+        let offNewYork = (39.5, -70.0)
+        var all = places
+        all[cell(offNewYork)] = Place(country: nil, city: nil, timeZone: nil)
+        let wifi = [shot("2026-06-02T18:00", london), shot("2026-06-03T05:00", london, fix: "2026-06-02T18:00")]
+        let t = Timeline(sightings: [shot("2026-06-02T12:00", offNewYork), shot("2026-06-03T12:00", newYork)] + wifi,
+                         places: all, today: today)
+        #expect(t[Day(2026, 6, 2)].countries == [Area.seaCode])
+        #expect(t[Day(2026, 6, 3)].countries == ["US"])
+        #expect(!t.records.values.contains { $0.suspicious })
+        // Filed under the ship's own dates: 05:00 UTC is midnight there, the start of the 3rd.
+        #expect(t.misplaced[Day(2026, 6, 2)]?.count == 1)
+        #expect(t.misplaced[Day(2026, 6, 3)]?.count == 1)
+    }
+
+    /// The same false position between two ports, with no photo at sea beside it.
+    @Test func knownShipWiFiPositionIsSetAsideInPortToo() {
+        let offNewYork = (39.5, -70.0)
+        var all = places
+        all[cell(offNewYork)] = Place(country: nil, city: nil, timeZone: nil)
+        let port = [shot("2026-06-05T12:00", newYork), shot("2026-06-05T20:00", london), shot("2026-06-06T12:00", newYork)]
+        let sea = [shot("2026-06-02T12:00", offNewYork), shot("2026-06-02T18:00", london), shot("2026-06-03T12:00", newYork)]
+        #expect(Timeline(sightings: port, places: all, today: today).misplaced.isEmpty)
+        let t = Timeline(sightings: sea + port, places: all, today: today)
+        #expect(t.misplaced.count == 2)
+        #expect(!t.records.values.contains { $0.countries.contains("GB") })
+    }
+
+    @Test func vaguePositionAtSeaIsNotImpossibleTravel() {
+        let channel = (49.7, 0.0)   // about 190 km from Paris
+        var all = places
+        all[cell(channel)] = Place(country: nil, city: nil, timeZone: nil)
+        let near = Timeline(sightings: [shot("2026-06-02T12:00", channel), shot("2026-06-02T12:05", paris)],
+                            places: all, today: today)
+        #expect(!near[Day(2026, 6, 2)].suspicious)
+        #expect(timeline([shot("2026-06-02T12:00", atSea), shot("2026-06-02T12:05", paris)])[Day(2026, 6, 2)].suspicious)
+    }
+
+    /// Two photos from a friend's cruise must not remove your own from between them.
+    @Test func friendsCruisePhotosDoNotRemoveYourOwn() {
+        let t = timeline([shot("2026-06-02T09:00", newYork), shot("2026-06-02T10:00", atSea), shot("2026-06-02T11:00", newYork),
+                          shot("2026-06-02T12:00", atSea), shot("2026-06-02T13:00", newYork)])
+        #expect(t.misplaced.isEmpty)
+        #expect(t[Day(2026, 6, 2)].countries.contains("US"))
+        #expect(t[Day(2026, 6, 2)].suspicious)
+    }
+
+    /// Photos from the plane each way, with a night in New York between, are all real.
+    @Test func realTripBetweenFlightsIsKept() {
+        let t = timeline([shot("2026-06-02T12:00", atSea), shot("2026-06-02T17:00", newYork),
+                          shot("2026-06-03T20:00", newYork), shot("2026-06-04T01:00", atSea)])
+        #expect(t.misplaced.isEmpty)
+        #expect(t[Day(2026, 6, 2)].countries.contains("US"))
+    }
+
+    @Test func anywhereCountsEveryKnownDayOnce() {
+        let t = timeline([shot("2026-06-01T08:00", london), shot("2026-06-01T17:00", paris),
+                          shot("2026-06-03T12:00", atSea), shot("2026-06-05T12:00", newYork)])
+        let s = Summary(t, span: .past365(endingOn: today))
+        #expect(s.tally(.anywhere).total == 3)
+        #expect(!s.countries.contains { $0.area == .anywhere })
+        #expect(t.photos(in: .anywhere, span: s.span).reduce(0) { $0 + $1.photos.count } == 4)
+    }
+
     @Test func daysSetToSeaByHandAreNotUKDays() {
         let sea = Correction(countries: [Area.seaCode], midnight: Area.seaCode)
         let t = timeline([shot("2026-12-09T12:00", london), shot("2026-12-12T12:00", london)],

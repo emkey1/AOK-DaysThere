@@ -10,6 +10,10 @@ public struct Area: Hashable, Codable, Sendable {
     public static let seaCode = "SEA"
     public static let sea = Area(seaCode)
 
+    /// Stands in for a country when any known place will do, the open sea included.
+    public static let anywhereCode = "ANY"
+    public static let anywhere = Area(anywhereCode)
+
     public init(_ country: String, _ state: String? = nil, _ county: String? = nil) {
         self.country = country
         self.state = state
@@ -36,7 +40,7 @@ public struct Area: Hashable, Codable, Sendable {
         return state == nil ? nil : Area(country)
     }
 
-    public func contains(_ other: Area) -> Bool { other.levels.contains(self) }
+    public func contains(_ other: Area) -> Bool { self == .anywhere || other.levels.contains(self) }
 }
 
 /// Apple Maps abbreviates states in some countries. These are the full names.

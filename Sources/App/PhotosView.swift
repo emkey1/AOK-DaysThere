@@ -22,7 +22,7 @@ struct PhotosView: View {
             VStack(alignment: .leading, spacing: 0) {
                 HStack(alignment: .firstTextBaseline, spacing: 12) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(area == .sea ? "At sea or in the air" : "Photos in \(area.inName)").font(.title2.weight(.semibold))
+                        Text(area.photosIn).font(.title2.weight(.semibold))
                         Text("\(plural(total, "photo")) on \(plural(days.count, "day")), \(span.first.medium) to \(span.last.medium)")
                             .foregroundStyle(Color.ink2)
                     }
@@ -70,10 +70,11 @@ struct PhotosView: View {
 
     private func header(_ group: PhotoDay) -> some View {
         let cities = group.cities
+        let flags = area == .anywhere ? group.countries.map(flag).joined(separator: " ") + " " : ""
         return Button { selected = group.day } label: {
             HStack(alignment: .firstTextBaseline, spacing: 10) {
                 Text(group.day.full).font(.headline)
-                Text(cities.prefix(3).joined(separator: ", ") + (cities.count > 3 ? " and \(cities.count - 3) more" : ""))
+                Text(flags + cities.prefix(3).joined(separator: ", ") + (cities.count > 3 ? " and \(cities.count - 3) more" : ""))
                     .foregroundStyle(Color.ink2).lineLimit(1)
                 Spacer()
                 Text(plural(group.photos.count, "photo")).font(.callout).monospacedDigit().foregroundStyle(Color.ink2)

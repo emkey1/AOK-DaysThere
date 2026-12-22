@@ -22,7 +22,9 @@ struct DayDetail: View {
                         Label("Impossible travel", systemImage: "exclamationmark.triangle.fill")
                             .font(.headline).symbolRenderingMode(.multicolor)
                         ForEach(record.jumps, id: \.self) { Text(describe($0)) }
-                        Text("Time zones are already allowed for. One photo is probably somebody else's. Right-click it and choose Not Mine. The photos involved have a yellow outline, and one may be on the day before or after.")
+                        Text(record.jumps.contains { [$0.from, $0.to].contains(Area.seaCode) }
+                             ? "Time zones are already allowed for. If you were on a ship, its Wi-Fi may have given your phone a false position, often the ship's home port. Otherwise one photo is probably somebody else's. Right-click the wrong one and choose Not Mine. The photos involved have a yellow outline, and one may be on the day before or after."
+                             : "Time zones are already allowed for. One photo is probably somebody else's. Right-click it and choose Not Mine. The photos involved have a yellow outline, and one may be on the day before or after.")
                             .foregroundStyle(Color.ink2)
                     }
                     .font(.callout)
@@ -56,6 +58,16 @@ struct DayDetail: View {
                         Text(plural(record.sightings.count, "photo") + " with a location").font(.headline)
                         PhotoGrid(photos: record.sightings, size: 76, flagged: Set(record.jumps.flatMap(\.photos)),
                                   store: store) { record.sightings }
+                    }
+                }
+
+                if let wrong = store.timeline.misplaced[day] {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text(plural(wrong.count, "photo") + " with a false position").font(.headline)
+                        Text("Not counted. The position is too far from the photos before and after, which fits a ship's Wi-Fi reporting its home port.")
+                            .font(.callout).foregroundStyle(Color.ink2)
+                            .fixedSize(horizontal: false, vertical: true)
+                        PhotoGrid(photos: wrong, size: 76, flagged: [], store: store) { wrong }
                     }
                 }
             }

@@ -11,6 +11,8 @@ public final class Timeline: Sendable, Equatable {
     public let today: Day
     /// Photos whose place has not been looked up yet.
     public let pending: Int
+    /// Photos whose position was set aside as false, by the day they were really taken.
+    public let misplaced: [Day: [Sighting]]
 
     public static func == (a: Timeline, b: Timeline) -> Bool { a === b }
 
@@ -30,6 +32,8 @@ public final class Timeline: Sendable, Equatable {
     /// Faster than any airliner, so two photos this far apart cannot both be yours.
     static let maxSpeed = 1100.0   // km/h
     static let minSuspiciousDistance = 150.0   // km
+    /// Out of a ship's reach within a day.
+    static let far = 1000.0   // km
 
     /// - Parameter maxGap: longest run of photo-less days to fill in when both sides agree.
     public init(
@@ -63,19 +67,32 @@ public final class Timeline: Sendable, Equatable {
             } ?? .sea
             located.append(Located(sighting: s, date: there.date, area: area, city: city, day: day))
         }
+        located.sort { $0.date < $1.date }
+        var misplaced: [Day: [Sighting]] = [:]
+        let wrong = Self.shipWiFi(located)
+        for (i, before) in wrong {
+            var s = located[i].sighting
+            (s.city, s.staleHours, s.secondsFromGMT) = (nil, nil, before.secondsFromGMT)
+            let zone = TimeZone(secondsFromGMT: before.secondsFromGMT ?? 0)!
+            misplaced[Day(s.date, in: zone), default: []].append(s)
+        }
+        self.misplaced = misplaced.mapValues { $0.sorted { $0.date < $1.date } }
+        located = located.indices.filter { wrong[$0] == nil }.map { located[$0] }
+
         // A rough position is better than none, but never argues with a good one.
         let wellPlaced = Set(located.lazy.filter { !$0.sighting.isRough }.map(\.day))
         located.removeAll { $0.sighting.isRough && wellPlaced.contains($0.day) }
-        located.sort { $0.date < $1.date }
         Self.bringAshore(&located)
         for i in located.indices { located[i].sighting.area = located[i].area }
 
         var jumps: [Day: [Jump]] = [:]
         let precise = located.filter { !$0.sighting.isRough }
         for (a, b) in zip(precise, precise.dropFirst()) where a.area.country != b.area.country {
-            let km = a.sighting.kilometres(to: b.sighting)
-            let hours = b.date.timeIntervalSince(a.date) / 3600
-            if km > Self.minSuspiciousDistance, km > hours * Self.maxSpeed {
+            if !Self.feasible(a, b) {
+                let km = a.sighting.kilometres(to: b.sighting)
+                // Phones are often a long way out at sea, so there only a huge gap means much.
+                if a.area == .sea || b.area == .sea, km < Self.far { continue }
+                let hours = b.date.timeIntervalSince(a.date) / 3600
                 let jump = Jump(from: a.area.country, to: b.area.country, kilometres: km, hours: hours,
                                 photos: [a.sighting.id, b.sighting.id])
                 for day in Set([a.day, b.day]) { jumps[day, default: []].append(jump) }
@@ -137,6 +154,69 @@ public final class Timeline: Sendable, Equatable {
         }
         self.records = records
         self.pending = pending
+    }
+
+    private static func feasible(_ a: Located, _ b: Located) -> Bool {
+        let km = a.sighting.kilometres(to: b.sighting)
+        return km <= minSuspiciousDistance || km <= abs(b.date.timeIntervalSince(a.date)) / 3600 * maxSpeed
+    }
+
+    /// Finds positions that came from a ship's Wi-Fi rather than from where the ship was.
+    ///
+    /// Phones look up the Wi-Fi routers around them, and a ship's may be on record at its home
+    /// port. Such photos are a sudden visit to somewhere far off, between two positions a ship
+    /// could easily have sailed between, at least one of them on the water. Someone else's
+    /// photos can look similar, so the photos either side have to make sense with their own
+    /// neighbours too. Once a position is known to be false, it need not be beside the water
+    /// again: ships go from port to port.
+    ///
+    /// - Returns: indices of the false positions, each with the last photo before it.
+    private static func shipWiFi(_ list: [Located]) -> [Int: Sighting] {
+        let first = shipWiFi(list, known: [])
+        return first.isEmpty ? first : shipWiFi(list, known: first.keys.map { list[$0].sighting })
+    }
+
+    private static func shipWiFi(_ list: [Located], known: [Sighting]) -> [Int: Sighting] {
+        let shipSpeed = 60.0, flyingNonStop = 400.0   // km/h
+        let precise = list.indices.filter { !list[$0].sighting.isRough }
+        func hours(_ a: Located, _ b: Located) -> Double { b.date.timeIntervalSince(a.date) / 3600 }
+        func km(_ a: Located, _ b: Located) -> Double { a.sighting.kilometres(to: b.sighting) }
+
+        var found: [Int: Sighting] = [:]
+        var previous: Located?
+        var k = 0
+        while k + 2 < precise.count {
+            let a = list[precise[k]], odd = list[precise[k + 1]]
+            var next = k + 1
+            if km(a, odd) > far {
+                var m = k + 2
+                while m < precise.count, hours(a, list[precise[m]]) <= 72 {
+                    let b = list[precise[m]]
+                    if km(a, b) <= 50 + shipSpeed * hours(a, b) {
+                        let between = precise[(k + 1)..<m]
+                        let after = precise[(m + 1)...].lazy.map { list[$0] }.first { km($0, odd) > 100 }
+                        let seen = !known.isEmpty && between.allSatisfy { i in
+                            known.contains { $0.kilometres(to: list[i].sighting) < 1 }
+                        }
+                        if a.area == .sea || b.area == .sea || seen,
+                           between.allSatisfy({ i in
+                               let x = list[i]
+                               return km(a, x) > far && km(x, b) > far
+                                   && km(a, x) + km(x, b) > flyingNonStop * hours(a, b)
+                           }),
+                           previous.map({ feasible($0, a) }) ?? true, after.map({ feasible(b, $0) }) ?? true {
+                            for i in between { found[i] = a.sighting }
+                            next = m
+                        }
+                        break
+                    }
+                    m += 1
+                }
+            }
+            previous = a
+            k = next
+        }
+        return found
     }
 
     /// Apple Maps sometimes names a county but not its state. Other places in the same county
@@ -208,6 +288,13 @@ public struct PhotoDay: Hashable, Sendable, Identifiable {
     public let day: Day
     public let photos: [Sighting]
     public var id: Int { day.number }
+
+    /// Countries in the order they were visited.
+    public var countries: [String] {
+        var out: [String] = []
+        for p in photos { if let c = p.area?.country, !out.contains(c) { out.append(c) } }
+        return out
+    }
 
     /// Cities, most photographed first.
     public var cities: [String] {
@@ -283,8 +370,15 @@ public final class Summary: Sendable, Equatable {
                     vague[area, default: 0] += 1
                 }
             }
+            if !touched.isEmpty {
+                var t = tallies[.anywhere] ?? Tally(area: .anywhere)
+                if r.basis == .likely { t.likely += 1 } else { t.confirmed += 1 }
+                if t.first == nil { t.first = day }
+                t.last = day
+                tallies[.anywhere] = t
+            }
             if let m = r.midnightArea {
-                for area in m.levels { tallies[area, default: Tally(area: area)].midnights += 1 }
+                for area in m.levels + [.anywhere] { tallies[area, default: Tally(area: area)].midnights += 1 }
             } else {
                 unknownMidnights += 1
             }
@@ -297,7 +391,9 @@ public final class Summary: Sendable, Equatable {
 
     /// Countries with at least one day, most days first. The open sea is not among them.
     public var countries: [Tally] {
-        Self.ranked(tallies.values.filter { $0.area.parent == nil && $0.area != .sea && $0.total > 0 })
+        Self.ranked(tallies.values.filter {
+            $0.area.parent == nil && $0.area != .sea && $0.area != .anywhere && $0.total > 0
+        })
     }
 
     /// States of a country, or counties of a state, most days first.

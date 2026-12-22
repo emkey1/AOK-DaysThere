@@ -53,6 +53,7 @@ struct ContentView: View {
 
     private var countries: [String] {
         Set(store.allTime.countries.map(\.area.country)).union(["GB", country])
+            .subtracting([Area.anywhereCode])
             .sorted { countryName($0).localizedCompare(countryName($1)) == .orderedAscending }
     }
 
@@ -142,7 +143,7 @@ struct ContentView: View {
                     .frame(width: 310)
                 }
                 .frame(height: 440)
-                if area != .sea {
+                if area != .sea, area != .anywhere {
                     card { RegionList(summary: summary, country: country, area: area, choose: choose) }
                 }
                 card {
@@ -160,6 +161,8 @@ struct ContentView: View {
     private var filters: some View {
         HStack(spacing: 12) {
             Picker("Country", selection: Binding(get: { country }, set: { choose(Area($0)) })) {
+                Text("\(flag(Area.anywhereCode)) \(countryName(Area.anywhereCode))").tag(Area.anywhereCode)
+                Divider()
                 ForEach(countries, id: \.self) { Text("\(flag($0)) \(countryName($0))").tag($0) }
             }
             .fixedSize()
@@ -215,8 +218,9 @@ struct ContentView: View {
                 Divider()
                 Grid(alignment: .leading, horizontalSpacing: 28, verticalSpacing: 8) {
                     row(t.confirmed, "shown by photos or set by you")
-                    row(t.likely, "likely: no photos, but you were there before and after")
-                    row(t.midnights, "midnights there" + (s.unknownMidnights > 0 ? " (\(s.unknownMidnights) unknown)" : ""))
+                    row(t.likely, area == .anywhere ? "likely: no photos, but the same place before and after"
+                        : "likely: no photos, but you were there before and after")
+                    row(t.midnights, (area == .anywhere ? "midnights with a known place" : "midnights there") + (s.unknownMidnights > 0 ? " (\(s.unknownMidnights) unknown)" : ""))
                     row(s.unknown.count, "days with no answer, not counted above")
                 }
                 Button("See Photos by Day", systemImage: "photo.on.rectangle") { showingPhotos = true }
