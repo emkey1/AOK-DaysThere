@@ -122,7 +122,8 @@ struct ContentView: View {
                 Button("Export", systemImage: "square.and.arrow.up") { exporting = true }
                     .help("Save one row per day as a CSV file")
                 Button("Rescan", systemImage: "arrow.clockwise") { store.startScan() }
-                    .help("Read new photos").disabled(store.isDemo)
+                    .help("New photos are added by themselves. Click to read the whole library again (⌘R).")
+                    .disabled(store.isDemo)
             }
         }
         .fileExporter(isPresented: $exporting, document: exporting ? CSVFile(text: CSV.export(store.timeline, span: span, name: countryName)) : nil,

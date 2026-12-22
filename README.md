@@ -20,6 +20,10 @@ A Mac app that reads the dates and locations in your Photos library and works ou
 
 You can correct any day by hand, including to "at sea or in the air", and corrections beat photos.
 
+## New photos
+
+New photos are added by themselves while the app is open, a few seconds after they reach the Photos library on this Mac. Photos taken on a phone have to arrive through iCloud first. To read the whole library again at once, click the circular arrow at the top right or press ⌘R.
+
 ## The Schengen limit
 
 Visitors may spend 90 days in any 180 in the Schengen Area. The gauge under the list of countries shows how many you have used as of today, and turns yellow with 15 or fewer left and red when over. Click it for the details, including the last day you could stay.

@@ -13,6 +13,12 @@ struct WhereWasIApp: App {
                 .task { await snapshotIfAsked() }
         }
         .defaultSize(width: 1160, height: 960)
+        .commands {
+            CommandGroup(after: .newItem) {
+                Button("Rescan Photos") { store.startScan() }
+                    .keyboardShortcut("r").disabled(store.isDemo || store.phase != .ready)
+            }
+        }
 
         Window("Photo", id: "viewer") { ViewerWindow(model: store.viewer, copier: store.copier) }
             .defaultSize(width: 1100, height: 820)

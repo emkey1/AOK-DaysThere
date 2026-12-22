@@ -40,6 +40,10 @@ final class Store {
     private var saved = Saved()
     private var places: [Cell: Place] = [:]
     private var scan: Task<Void, Never>?
+    @ObservationIgnored private var library = PhotoReader.Result()
+    @ObservationIgnored private var watcher: LibraryWatcher?
+    @ObservationIgnored private var libraryChanged = false
+    @ObservationIgnored private var refresh: Task<Void, Never>?
     private var generation = 0
     @ObservationIgnored private var lastSummary: (timeline: Timeline, summary: Summary)?
 
@@ -100,15 +104,50 @@ final class Store {
         notice = nil
         phase = .reading
 
+        if watcher == nil { watcher = LibraryWatcher { [weak self] in self?.checkForNewPhotos() } }
         let result = await PhotoReader.read()
         guard !Task.isCancelled else { return }
-        PhotoLoader.assets.replace(with: result.assets)
-        photosStalled = false
-        sightings = result.sightings
-        examined = result.examined
+        take(result)
         await rebuild()
         phase = .ready
         await lookUpPlaces()
+    }
+
+    private func take(_ result: PhotoReader.Result) {
+        library = result
+        PhotoLoader.assets.replace(with: result.assets)
+        photosStalled = false
+        sightings = result.sightings
+        examined = result.examined.count
+    }
+
+    /// Reads what changed behind the window, and touches the counts only if a date or a
+    /// location is different. A sync reports many changes, so they are taken together.
+    func checkForNewPhotos() {
+        libraryChanged = true
+        guard refresh == nil else { return }
+        refresh = Task {
+            while libraryChanged, phase == .ready || phase == .reading {
+                try? await Task.sleep(for: .seconds(3))
+                guard phase == .ready else { continue }
+                libraryChanged = false
+                let new = await PhotoReader.update(library)
+                // A scan started meanwhile reads everything itself.
+                guard phase == .ready else { continue }
+                var same = timeline.today == Day(.now, in: .current)
+                if let new {
+                    same = same && Set(new.sightings) == Set(sightings)
+                    take(new)
+                }
+                if same { continue }
+                scan?.cancel()
+                scan = Task {
+                    await rebuild()
+                    await lookUpPlaces()
+                }
+            }
+            refresh = nil
+        }
     }
 
     /// The past year first, then one place from each part of the world so every country turns
