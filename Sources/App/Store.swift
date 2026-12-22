@@ -32,6 +32,8 @@ final class Store {
     /// Set when Photos has stopped answering requests for pictures.
     var photosStalled = false
     let isDemo: Bool
+    /// Days used of the Schengen limit, as of today.
+    private(set) var stay: StayLimit?
     let viewer = ViewerModel()
     let copier = Copier()
 
@@ -74,6 +76,7 @@ final class Store {
             phase = .ready
             timeline = Timeline(sightings: sightings, places: places, today: Day(.now, in: .current))
             allTime = Summary(timeline, span: DaySpan(timeline.firstDay!, timeline.today))
+            stay = StayLimit(timeline, asOf: timeline.today)
             return
         }
         load()
@@ -170,12 +173,13 @@ final class Store {
         let mine = generation
         let (s, p, c, ignored, gap) = (sightings, places, corrections, saved.ignored, saved.maxGap)
         let today = Day(.now, in: .current)
-        let (new, all) = await Task.detached(priority: .userInitiated) {
+        let (new, all, limit) = await Task.detached(priority: .userInitiated) {
             let t = Timeline(sightings: s.filter { !ignored.contains($0.id) }, places: p,
                              corrections: c, maxGap: gap, today: today)
-            return (t, Summary(t, span: DaySpan(min(t.firstDay ?? today, today), today)))
+            return (t, Summary(t, span: DaySpan(min(t.firstDay ?? today, today), today)),
+                    StayLimit(t, asOf: today))
         }.value
-        if mine == generation { (timeline, allTime) = (new, all) }
+        if mine == generation { (timeline, allTime, stay) = (new, all, limit) }
     }
 
     // MARK: Corrections

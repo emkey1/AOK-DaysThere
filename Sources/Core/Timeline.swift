@@ -359,14 +359,16 @@ public final class Summary: Sendable, Equatable {
                 continue
             }
             if r.suspicious { suspicious.append(day) }
-            let touched = Set(r.areas.flatMap(\.levels))
+            var touched = Set(r.areas.flatMap(\.levels))
+            if r.touches(.schengen) { touched.insert(.schengen) }
             for area in touched {
                 var t = tallies[area] ?? Tally(area: area)
                 if r.basis == .likely { t.likely += 1 } else { t.confirmed += 1 }
                 if t.first == nil { t.first = day }
                 t.last = day
                 tallies[area] = t
-                if area.county == nil, !touched.contains(where: { $0.parent == area }) {
+                if area == .schengen ? r.areas.contains(.schengen)
+                    : area.county == nil && !touched.contains(where: { $0.parent == area }) {
                     vague[area, default: 0] += 1
                 }
             }
@@ -378,7 +380,7 @@ public final class Summary: Sendable, Equatable {
                 tallies[.anywhere] = t
             }
             if let m = r.midnightArea {
-                for area in m.levels + [.anywhere] { tallies[area, default: Tally(area: area)].midnights += 1 }
+                for area in Set(m.levels + [.anywhere] + (m.isInSchengen ? [.schengen] : [])) { tallies[area, default: Tally(area: area)].midnights += 1 }
             } else {
                 unknownMidnights += 1
             }
@@ -392,7 +394,8 @@ public final class Summary: Sendable, Equatable {
     /// Countries with at least one day, most days first. The open sea is not among them.
     public var countries: [Tally] {
         Self.ranked(tallies.values.filter {
-            $0.area.parent == nil && $0.area != .sea && $0.area != .anywhere && $0.total > 0
+            $0.area.parent == nil && $0.total > 0
+                && ![.sea, .anywhere, .schengen].contains($0.area)
         })
     }
 

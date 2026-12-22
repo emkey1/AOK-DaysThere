@@ -53,6 +53,9 @@ public struct DaySpan: Hashable, Sendable {
     public var count: Int { last.number - first.number + 1 }
     public var days: [Day] { (first.number...last.number).map(Day.init(number:)) }
 
+    /// The 180 days ending on, and including, `today`.
+    public static func past180(endingOn today: Day) -> DaySpan { DaySpan(today - 179, today) }
+
     /// The 365 days ending on, and including, `today`.
     public static func past365(endingOn today: Day) -> DaySpan { DaySpan(today - 364, today) }
 }

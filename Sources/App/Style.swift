@@ -26,12 +26,13 @@ extension Color {
 func countryName(_ code: String) -> String {
     if code == Area.seaCode { return "At sea or in the air" }
     if code == Area.anywhereCode { return "Any" }
+    if code == Area.schengenCode { return "Schengen Area" }
     return Locale.current.localizedString(forRegionCode: code) ?? code
 }
 
 /// The name as it reads after "in": "the United Kingdom", but "France".
 func inCountry(_ code: String) -> String {
-    let takesThe: Set = ["GB", "US", "NL", "AE", "PH", "BS", "MV", "DO", "GM", "KY", "SC", "IM"]
+    let takesThe: Set = ["GB", "US", "NL", "AE", "PH", "BS", "MV", "DO", "GM", "KY", "SC", "IM", Area.schengenCode]
     let english = Locale.current.language.languageCode == .english
     return (english && takesThe.contains(code) ? "the " : "") + countryName(code)
 }
@@ -64,6 +65,7 @@ extension Area {
 func flag(_ code: String) -> String {
     if code == Area.seaCode { return "🌊" }
     if code == Area.anywhereCode { return "🌍" }
+    if code == Area.schengenCode { return "🇪🇺" }
     guard code.count == 2, code.allSatisfy({ $0.isASCII && $0.isUppercase }) else { return "" }
     return String(String.UnicodeScalarView(code.unicodeScalars.compactMap {
         UnicodeScalar(127397 + $0.value)

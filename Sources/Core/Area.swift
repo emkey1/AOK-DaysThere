@@ -14,15 +14,30 @@ public struct Area: Hashable, Codable, Sendable {
     public static let anywhereCode = "ANY"
     public static let anywhere = Area(anywhereCode)
 
+    /// The European countries that share one limit on visits, treated as a single place.
+    public static let schengenCode = "SCHENGEN"
+    public static let schengen = Area(schengenCode)
+
+    /// The 29 members as of 2026. Cyprus and Ireland are not among them. Åland (AX) is part of
+    /// Finland. Monaco, San Marino and the Vatican are not members, but have no border checks,
+    /// so days there count in practice. Overseas parts of France, the Netherlands and others
+    /// have their own codes and are outside.
+    static let schengenMembers: Set = [
+        "AT", "BE", "BG", "HR", "CZ", "DK", "EE", "FI", "FR", "DE", "GR", "HU", "IS", "IT", "LV", "LI", "LT",
+        "LU", "MT", "NL", "NO", "PL", "PT", "RO", "SK", "SI", "ES", "SE", "CH", "AX", "MC", "SM", "VA",
+    ]
+    public var isInSchengen: Bool { country == Self.schengenCode || Self.schengenMembers.contains(country) }
+
     public init(_ country: String, _ state: String? = nil, _ county: String? = nil) {
         self.country = country
         self.state = state
         self.county = state == nil ? nil : county
     }
 
-    /// The most specific area both share, or nil when even the country differs.
+    /// The most specific area both share, or nil when even the country differs. Two countries
+    /// in the Schengen Area still share that.
     public func common(with other: Area) -> Area? {
-        guard country == other.country else { return nil }
+        guard country == other.country else { return isInSchengen && other.isInSchengen ? .schengen : nil }
         guard let state, state == other.state else { return Area(country) }
         return county == other.county ? self : Area(country, state)
     }
@@ -40,7 +55,13 @@ public struct Area: Hashable, Codable, Sendable {
         return state == nil ? nil : Area(country)
     }
 
-    public func contains(_ other: Area) -> Bool { self == .anywhere || other.levels.contains(self) }
+    public func contains(_ other: Area) -> Bool {
+        switch self {
+        case .anywhere: true
+        case .schengen: other.isInSchengen
+        default: other.levels.contains(self)
+        }
+    }
 }
 
 /// Apple Maps abbreviates states in some countries. These are the full names.

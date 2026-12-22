@@ -125,7 +125,9 @@ private struct DayCell: View, Equatable {
     var body: some View {
         let style: DayStyle = switch record.basis {
         case .unknown: .unknown
-        case .likely: record.touches(area) ? .likelyHere : .elsewhere
+        case .likely where record.touches(area): .likelyHere
+        // Somewhere in the zone, which could have been this country.
+        case .likely: record.areas == [.schengen] && area.isInSchengen ? .unknown : .elsewhere
         default: record.touches(area) ? .here : .elsewhere
         }
         Button(action: action) {

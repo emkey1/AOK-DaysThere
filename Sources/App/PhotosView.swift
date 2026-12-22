@@ -9,13 +9,14 @@ struct PhotosView: View {
     let span: DaySpan
     @Binding var selected: Day?
     let choose: (Area, Bool) -> Void
+    let openStay: () -> Void
     @State private var size = 130.0
 
     var body: some View {
         let days = store.photos(in: area, span: span)
         let total = days.reduce(0) { $0 + $1.photos.count }
         HStack(spacing: 0) {
-            CountryList(summary: summary, allTime: store.allTime, area: area, choose: choose)
+            CountryList(summary: summary, allTime: store.allTime, area: area, stay: store.stay, choose: choose, openStay: openStay)
                 .padding(20)
                 .frame(width: 300)
             Divider()
@@ -70,7 +71,7 @@ struct PhotosView: View {
 
     private func header(_ group: PhotoDay) -> some View {
         let cities = group.cities
-        let flags = area == .anywhere ? group.countries.map(flag).joined(separator: " ") + " " : ""
+        let flags = area == .anywhere || area == .schengen ? group.countries.map(flag).joined(separator: " ") + " " : ""
         return Button { selected = group.day } label: {
             HStack(alignment: .firstTextBaseline, spacing: 10) {
                 Text(group.day.full).font(.headline)

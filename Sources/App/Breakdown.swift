@@ -6,8 +6,10 @@ struct CountryList: View {
     let summary: Summary
     let allTime: Summary
     let area: Area
+    let stay: StayLimit?
     /// The second value is true when the country only shows up outside the chosen dates.
     let choose: (Area, Bool) -> Void
+    let openStay: () -> Void
 
     var body: some View {
         let here = summary.countries
@@ -27,7 +29,7 @@ struct CountryList: View {
                     if here.isEmpty { Text("No located photos in these dates.").foregroundStyle(Color.ink2) }
                     ForEach(here, id: \.area) { t in
                         AreaRow(title: "\(flag(t.area.country)) \(t.area.name)", tally: t, most: most,
-                                chosen: t.area.country == area.country) { choose(t.area, false) }
+                                chosen: t.area.country == area.country || area == .schengen && area.contains(t.area)) { choose(t.area, false) }
                     }
                     if sea.total > 0 {
                         AreaRow(title: "\(flag(Area.seaCode)) \(countryName(Area.seaCode))", tally: sea, most: most,
@@ -51,6 +53,10 @@ struct CountryList: View {
                     }
                 }
                 .padding(.trailing, 10)
+            }
+            if let stay {
+                Divider()
+                StayGauge(stay: stay, open: openStay)
             }
         }
     }

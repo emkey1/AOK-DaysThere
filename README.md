@@ -20,6 +20,15 @@ A Mac app that reads the dates and locations in your Photos library and works ou
 
 You can correct any day by hand, including to "at sea or in the air", and corrections beat photos.
 
+## The Schengen limit
+
+Visitors may spend 90 days in any 180 in the Schengen Area. The gauge under the list of countries shows how many you have used as of today, and turns yellow with 15 or fewer left and red when over. Click it for the details, including the last day you could stay.
+
+- Any part of a day counts, so days of arrival and departure both do. Likely days count too.
+- A gap between photos in two different Schengen countries counts as likely days in the zone, though not in either country.
+- The 29 members are those of 2026, and are used for earlier years as well. Monaco, San Marino and the Vatican are included because there are no border checks. Overseas territories are not.
+- It cannot know about residence permits, long-stay visas or EU citizenship, and it is not official. The European Commission has a [calculator](https://home-affairs.ec.europa.eu/policies/schengen/border-crossing/short-stay-calculator_en).
+
 ## Looking at photos
 
 Choose Photos at the top of the window to see everything from one country, state or county, grouped by day. Double-click a photo to open it. Left and right arrows move through the list, Esc closes, and pinching or double-clicking zooms.

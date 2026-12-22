@@ -3,11 +3,12 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 enum Period: Hashable {
-    case past365, all, year(Int), taxYear(Int), custom
+    case past365, past180, all, year(Int), taxYear(Int), custom
 
     var label: String {
         switch self {
         case .past365: "Past 365 days"
+        case .past180: "Past 180 days"
         case .all: "All photos"
         case .year(let y): String(y)
         case .taxYear(let y): "UK tax year \(y)/\(String(format: "%02d", (y + 1) % 100))"
@@ -45,6 +46,7 @@ struct ContentView: View {
         switch period {
         case .all: store.allTime.span
         case .past365: .past365(endingOn: store.timeline.today)
+        case .past180: .past180(endingOn: store.timeline.today)
         case .year(let y): DaySpan(Day(y, 1, 1), min(Day(y, 12, 31), store.timeline.today))
         case .taxYear(let y): DaySpan(Day(y, 4, 6), min(Day(y + 1, 4, 5), store.timeline.today))
         case .custom: DaySpan(Day(from, in: .current), Day(to, in: .current))
@@ -53,7 +55,7 @@ struct ContentView: View {
 
     private var countries: [String] {
         Set(store.allTime.countries.map(\.area.country)).union(["GB", country])
-            .subtracting([Area.anywhereCode])
+            .subtracting([Area.anywhereCode, Area.schengenCode])
             .sorted { countryName($0).localizedCompare(countryName($1)) == .orderedAscending }
     }
 
@@ -91,7 +93,8 @@ struct ContentView: View {
                     }
                     .padding(.horizontal, 24).padding(.vertical, 16)
                     Divider()
-                    PhotosView(store: store, summary: summary, area: area, span: span, selected: $selected, choose: pick)
+                    PhotosView(store: store, summary: summary, area: area, span: span, selected: $selected, choose: pick,
+                               openStay: openStay)
                 }
             } else {
                 overview(summary)
@@ -132,6 +135,11 @@ struct ContentView: View {
         if everywhere { period = .all }
     }
 
+    private func openStay() {
+        choose(.schengen)
+        period = .past180
+    }
+
     private func overview(_ summary: Summary) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
@@ -139,11 +147,14 @@ struct ContentView: View {
                 Status(store: store)
                 HStack(alignment: .top, spacing: 16) {
                     headline(summary)
-                    card { CountryList(summary: summary, allTime: store.allTime, area: area, choose: pick) }
+                    card { CountryList(summary: summary, allTime: store.allTime, area: area, stay: store.stay, choose: pick,
+                                       openStay: openStay) }
                     .frame(width: 310)
                 }
                 .frame(height: 440)
-                if area != .sea, area != .anywhere {
+                if area == .schengen {
+                    if let stay = store.stay { card { StayCard(stay: stay, summary: summary, choose: choose) } }
+                } else if area != .sea, area != .anywhere {
                     card { RegionList(summary: summary, country: country, area: area, choose: choose) }
                 }
                 card {
@@ -162,12 +173,14 @@ struct ContentView: View {
         HStack(spacing: 12) {
             Picker("Country", selection: Binding(get: { country }, set: { choose(Area($0)) })) {
                 Text("\(flag(Area.anywhereCode)) \(countryName(Area.anywhereCode))").tag(Area.anywhereCode)
+                Text("\(flag(Area.schengenCode)) \(countryName(Area.schengenCode))").tag(Area.schengenCode)
                 Divider()
                 ForEach(countries, id: \.self) { Text("\(flag($0)) \(countryName($0))").tag($0) }
             }
             .fixedSize()
             Picker("Dates", selection: $period) {
                 Text(Period.past365.label).tag(Period.past365)
+                Text(Period.past180.label).tag(Period.past180)
                 Text(Period.all.label).tag(Period.all)
                 Divider()
                 ForEach(years, id: \.self) { Text(Period.year($0).label).tag(Period.year($0)) }
@@ -204,6 +217,8 @@ struct ContentView: View {
 
     private func headline(_ s: Summary) -> some View {
         let t = s.tally(area)
+        // Days somewhere in the zone could have been in this country, so they are no answer here.
+        let unclear = area.isInSchengen && area != .schengen ? s.vague[.schengen] ?? 0 : 0
         return card {
             VStack(alignment: .leading, spacing: 16) {
                 VStack(alignment: .leading, spacing: 2) {
@@ -221,7 +236,7 @@ struct ContentView: View {
                     row(t.likely, area == .anywhere ? "likely: no photos, but the same place before and after"
                         : "likely: no photos, but you were there before and after")
                     row(t.midnights, (area == .anywhere ? "midnights with a known place" : "midnights there") + (s.unknownMidnights > 0 ? " (\(s.unknownMidnights) unknown)" : ""))
-                    row(s.unknown.count, "days with no answer, not counted above")
+                    row(s.unknown.count + unclear, "days with no answer, not counted above")
                 }
                 Button("See Photos by Day", systemImage: "photo.on.rectangle") { showingPhotos = true }
                 if let next = s.suspicious.first {
