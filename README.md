@@ -39,6 +39,8 @@ Choose Photos at the top of the window to see everything from one country, state
 
 The viewer shows the best copy on this Mac. With Optimize Mac Storage on, that is often smaller than the original. The original is fetched from iCloud only when you click Download Original.
 
+To see every photo taken at one spot, right-click a photo and choose Show Photos Taken Here, or click the pin in the viewer. The slider sets how far around to look, from 30 feet to 3 miles (10 m to 5 km). It covers all dates, whatever is chosen in the main window. Phones can be off by 50 m or more, especially indoors, so a wider circle can also catch the place next door.
+
 ## Privacy
 
 Photos never leave the Mac. To name places, the app sends Apple Maps the centre of each 1-2 km square that contains a photo, or a photo's position rounded to about 100 m when that centre is water. Near a land border this rounding can pick the wrong side.

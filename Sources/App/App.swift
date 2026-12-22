@@ -20,8 +20,13 @@ struct WhereWasIApp: App {
             }
         }
 
-        Window("Photo", id: "viewer") { ViewerWindow(model: store.viewer, copier: store.copier) }
+        Window("Photo", id: "viewer") { ViewerWindow(store: store) }
             .defaultSize(width: 1100, height: 820)
+            .defaultLaunchBehavior(.suppressed)
+            .restorationBehavior(.disabled)
+
+        Window("Photos Taken Here", id: "nearby") { NearbyWindow(store: store) }
+            .defaultSize(width: 900, height: 760)
             .defaultLaunchBehavior(.suppressed)
             .restorationBehavior(.disabled)
     }

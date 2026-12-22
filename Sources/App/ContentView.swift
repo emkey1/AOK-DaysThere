@@ -19,7 +19,7 @@ enum Period: Hashable {
 }
 
 /// Sample data keeps its own, so trying it never changes the real app's.
-@MainActor private let savedChoices = CommandLine.arguments.contains("--demo")
+@MainActor let savedChoices = CommandLine.arguments.contains("--demo")
     ? UserDefaults(suiteName: "local.wherewasi.demo") : .standard
 
 struct ContentView: View {

@@ -22,9 +22,11 @@ final class ViewerModel {
 }
 
 struct ViewerWindow: View {
-    let model: ViewerModel
-    let copier: Copier
+    let store: Store
+    private var model: ViewerModel { store.viewer }
+    private var copier: Copier { store.copier }
     @Environment(\.dismissWindow) private var dismissWindow
+    @Environment(\.openWindow) private var openWindow
 
     var body: some View {
         Group {
@@ -43,6 +45,12 @@ struct ViewerWindow: View {
                 .keyboardShortcut(.leftArrow, modifiers: []).disabled(!model.hasPrevious)
             Button("Next", systemImage: "chevron.right") { model.step(1) }
                 .keyboardShortcut(.rightArrow, modifiers: []).disabled(!model.hasNext)
+            Button("Photos Taken Here", systemImage: "mappin.and.ellipse") {
+                store.spot = model.current
+                openWindow(id: "nearby")
+            }
+            .disabled(model.current == nil)
+            .help("Show every photo taken at this spot, on any date")
             Button("Copy", systemImage: "doc.on.doc") { if let id = model.current?.id { copier.copy(id) } }
                 .keyboardShortcut("c").disabled(model.current == nil)
                 .help("Copy the photo, to paste into Finder, Mail or another app")

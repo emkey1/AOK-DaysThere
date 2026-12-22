@@ -56,6 +56,17 @@ final class Store {
         return days
     }
 
+    /// The photo whose surroundings are being shown.
+    var spot: Sighting?
+    @ObservationIgnored private var lastNearby: (timeline: Timeline, spot: Sighting, nearby: Nearby)?
+
+    func nearby(_ spot: Sighting) -> Nearby {
+        if let l = lastNearby, l.timeline === timeline, l.spot == spot { return l.nearby }
+        let new = timeline.nearby(spot, reach: NearbyWindow.inMetres(NearbyWindow.distances.last!) / 1000)
+        lastNearby = (timeline, spot, new)
+        return new
+    }
+
     /// Counts for the dates on screen, worked out again only when the dates or the days change.
     func summary(for span: DaySpan) -> Summary {
         if span == allTime.span { return allTime }

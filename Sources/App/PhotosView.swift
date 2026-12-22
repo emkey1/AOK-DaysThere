@@ -41,15 +41,28 @@ struct PhotosView: View {
                                            description: Text("Try All photos in the Dates menu."))
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                 } else {
-                    grid(days)
+                    PhotoDayList(days: days, size: size, store: store, showsFlags: area == .anywhere || area == .schengen) {
+                        selected = $0
+                    }
+                    .id(area)   // start from the top for each place
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         }
         .background(Color.surface)
     }
+}
 
-    private func grid(_ days: [PhotoDay]) -> some View {
+/// Photos under a heading for each day.
+struct PhotoDayList: View {
+    let days: [PhotoDay]
+    let size: Double
+    let store: Store
+    var showsFlags = false
+    /// What clicking a day's heading does, if anything.
+    var select: ((Day) -> Void)?
+
+    var body: some View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 20, pinnedViews: .sectionHeaders) {
                 ForEach(days) { group in
@@ -60,32 +73,33 @@ struct PhotosView: View {
                         }
                         .padding(.horizontal, 20)
                     } header: {
-                        header(group)
+                        if let select {
+                            Button { select(group.day) } label: { header(group) }
+                                .buttonStyle(.plain)
+                                .help("Show this day's details")
+                        } else {
+                            header(group)
+                        }
                     }
                 }
             }
             .padding(.bottom, 20)
         }
-        .id(area)   // start from the top for each place
     }
 
     private func header(_ group: PhotoDay) -> some View {
         let cities = group.cities
-        let flags = area == .anywhere || area == .schengen ? group.countries.map(flag).joined(separator: " ") + " " : ""
-        return Button { selected = group.day } label: {
-            HStack(alignment: .firstTextBaseline, spacing: 10) {
-                Text(group.day.full).font(.headline)
-                Text(flags + cities.prefix(3).joined(separator: ", ") + (cities.count > 3 ? " and \(cities.count - 3) more" : ""))
-                    .foregroundStyle(Color.ink2).lineLimit(1)
-                Spacer()
-                Text(plural(group.photos.count, "photo")).font(.callout).monospacedDigit().foregroundStyle(Color.ink2)
-            }
-            .padding(.horizontal, 20).padding(.vertical, 8)
-            .background(Color.surface)
-            .contentShape(Rectangle())
+        let flags = showsFlags ? group.countries.map(flag).joined(separator: " ") + " " : ""
+        return HStack(alignment: .firstTextBaseline, spacing: 10) {
+            Text(group.day.full).font(.headline)
+            Text(flags + cities.prefix(3).joined(separator: ", ") + (cities.count > 3 ? " and \(cities.count - 3) more" : ""))
+                .foregroundStyle(Color.ink2).lineLimit(1)
+            Spacer()
+            Text(plural(group.photos.count, "photo")).font(.callout).monospacedDigit().foregroundStyle(Color.ink2)
         }
-        .buttonStyle(.plain)
-        .help("Show this day's details")
+        .padding(.horizontal, 20).padding(.vertical, 8)
+        .background(Color.surface)
+        .contentShape(Rectangle())
     }
 }
 
@@ -109,6 +123,10 @@ struct PhotoGrid: View {
                     .contextMenu {
                         Button("Open") { open(photo) }
                         Button("Copy") { store.copier.copy(photo.id) }
+                        Button("Show Photos Taken Here") {
+                            store.spot = photo
+                            openWindow(id: "nearby")
+                        }
                         Divider()
                         Button("Not Mine, Ignore This Photo") { store.ignore(photo.id) }
                     }
