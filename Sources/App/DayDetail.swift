@@ -99,12 +99,19 @@ private struct CorrectionSheet: View {
     @State private var chosen: [String] = []
     @State private var midnight = ""
 
-    /// Countries already in the photos first, then every other one by name.
+    /// Countries already in the photos first, then every other one by name. The sea has its
+    /// own entry above them.
     private var options: [String] {
+        let known = countries.filter { $0 != Area.seaCode }
         let rest = Locale.Region.isoRegions.map(\.identifier)
-            .filter { $0.count == 2 && !countries.contains($0) }
+            .filter { $0.count == 2 && !known.contains($0) }
             .sorted { countryName($0).localizedCompare(countryName($1)) == .orderedAscending }
-        return countries + rest
+        return known + rest
+    }
+
+    private func add(_ code: String) {
+        chosen.append(code)
+        midnight = code
     }
 
     var body: some View {
@@ -121,12 +128,13 @@ private struct CorrectionSheet: View {
                     .labelStyle(.iconOnly).buttonStyle(.borderless)
                 }
             }
-            Menu(chosen.isEmpty ? "Choose a Country" : "Add Another Country") {
+            Menu(chosen.isEmpty ? "Choose a Country or At Sea" : "Add Another") {
+                if !chosen.contains(Area.seaCode) {
+                    Button("\(flag(Area.seaCode)) \(countryName(Area.seaCode))") { add(Area.seaCode) }
+                    Divider()
+                }
                 ForEach(options.filter { !chosen.contains($0) }, id: \.self) { code in
-                    Button("\(flag(code)) \(countryName(code))") {
-                        chosen.append(code)
-                        midnight = code
-                    }
+                    Button("\(flag(code)) \(countryName(code))") { add(code) }
                 }
             }
             Picker("At midnight that night", selection: $midnight) {
@@ -147,6 +155,8 @@ private struct CorrectionSheet: View {
         .padding(20)
         .frame(width: 380)
         .onAppear {
+            // Someone correcting a guess wants to replace it, not add to it.
+            guard record.basis != .likely else { return }
             chosen = record.countries
             if let m = record.midnight, chosen.contains(m) { midnight = m }
         }

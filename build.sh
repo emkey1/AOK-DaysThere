@@ -24,9 +24,10 @@ cat > "$APP/Contents/Info.plist" <<'P'
 <key>NSPhotoLibraryUsageDescription</key><string>Reads the date and location of each photo to work out where you were each day. Photos are never changed or uploaded.</string>
 </dict></plist>
 P
-# Icon/AppIcon.icon opens in Icon Composer, which comes with Xcode.
-xcrun actool Icon/AppIcon.icon --compile "$APP/Contents/Resources" --app-icon AppIcon --platform macosx \
-  --minimum-deployment-target 26.0 --output-partial-info-plist .build/icon.plist >/dev/null
+# Icon/AppIcon.icon opens in Icon Composer, which comes with Xcode. Full paths, because
+# actool's background helper can still be in the folder of an earlier build.
+xcrun actool "$PWD/Icon/AppIcon.icon" --compile "$PWD/$APP/Contents/Resources" --app-icon AppIcon --platform macosx \
+  --minimum-deployment-target 26.0 --output-partial-info-plist "$PWD/.build/icon.plist" >/dev/null
 # A real certificate keeps the Photos permission across rebuilds; ad hoc signing works too.
 ID=$(security find-identity -v -p codesigning | awk '/Apple Development/{print $2; exit}')
 codesign --force --sign "${ID:--}" "$APP"

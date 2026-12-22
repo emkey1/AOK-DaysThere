@@ -17,7 +17,7 @@ A Mac app that reads the dates and locations in your Photos library and works ou
 - Photos over open water are counted as "at sea or in the air", not as a country, unless a photo on land within 22 km was taken less than a day apart.
 - Screenshots and shared albums are skipped. Photos added by other people to an iCloud Shared Photo Library cannot be told apart from yours, and neither can photos you saved from messages.
 
-You can correct any day by hand, and corrections beat photos.
+You can correct any day by hand, including to "at sea or in the air", and corrections beat photos.
 
 ## Looking at photos
 

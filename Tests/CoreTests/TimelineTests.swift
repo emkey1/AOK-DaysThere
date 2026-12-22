@@ -208,6 +208,20 @@ func timeline(_ s: [Sighting], _ c: [Day: Correction] = [:], maxGap: Int = 14) -
         #expect(t[Day(2026, 6, 1)].midnight == "GB")
     }
 
+    @Test func daysSetToSeaByHandAreNotUKDays() {
+        let sea = Correction(countries: [Area.seaCode], midnight: Area.seaCode)
+        let t = timeline([shot("2026-12-09T12:00", london), shot("2026-12-12T12:00", london)],
+                         [Day(2026, 12, 10): sea, Day(2026, 12, 11): sea])
+        let s = Summary(t, span: .past365(endingOn: today))
+        #expect(t[Day(2026, 12, 10)].basis == .corrected)
+        #expect(s.tally(.sea).total == 2)
+        #expect(s.tally(.sea).midnights == 2)
+        #expect(s.tally(Area("GB")).total == 2)
+        #expect(s.countries.map(\.area.country) == ["GB"])
+        // It sailed some time after the last UK photo, so that midnight could be either.
+        #expect(t[Day(2026, 12, 9)].midnight == nil)
+    }
+
     @Test func offshorePhotoDaysAwayFromLandStaysAtSea() {
         let t = timeline([shot("2026-06-01T12:00", london), shot("2026-06-04T15:00", pier)])
         #expect(t[Day(2026, 6, 4)].countries == [Area.seaCode])
