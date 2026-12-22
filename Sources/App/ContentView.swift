@@ -3,7 +3,7 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 enum Period: Hashable {
-    case past365, past180, all, year(Int), taxYear(Int), custom
+    case past365, past180, all, year(Int), taxYear(Int), usTaxYear(Int), custom
 
     var label: String {
         switch self {
@@ -12,6 +12,7 @@ enum Period: Hashable {
         case .all: "All photos"
         case .year(let y): String(y)
         case .taxYear(let y): "UK tax year \(y)/\(String(format: "%02d", (y + 1) % 100))"
+        case .usTaxYear(let y): "US tax year \(y)"
         case .custom: "Custom dates"
         }
     }
@@ -47,7 +48,7 @@ struct ContentView: View {
         case .all: store.allTime.span
         case .past365: .past365(endingOn: store.timeline.today)
         case .past180: .past180(endingOn: store.timeline.today)
-        case .year(let y): DaySpan(Day(y, 1, 1), min(Day(y, 12, 31), store.timeline.today))
+        case .year(let y), .usTaxYear(let y): DaySpan(Day(y, 1, 1), min(Day(y, 12, 31), store.timeline.today))
         case .taxYear(let y): DaySpan(Day(y, 4, 6), min(Day(y + 1, 4, 5), store.timeline.today))
         case .custom: DaySpan(Day(from, in: .current), Day(to, in: .current))
         }
@@ -186,6 +187,8 @@ struct ContentView: View {
                 ForEach(years, id: \.self) { Text(Period.year($0).label).tag(Period.year($0)) }
                 Divider()
                 ForEach(taxYears, id: \.self) { Text(Period.taxYear($0).label).tag(Period.taxYear($0)) }
+                Divider()
+                ForEach(years.prefix(6), id: \.self) { Text(Period.usTaxYear($0).label).tag(Period.usTaxYear($0)) }
                 Divider()
                 Text(Period.custom.label).tag(Period.custom)
             }
