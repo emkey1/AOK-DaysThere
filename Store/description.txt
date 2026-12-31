@@ -1,0 +1,29 @@
+How many days were you in the UK last year? When exactly was that trip to Portugal? Your photos already know.
+
+AOK-DaysThere reads the dates and locations in your Photos library and works out which country you were in each day. There's no diary to keep and no tracking to turn on, and it works for years gone by.
+
+COUNT YOUR DAYS
+• Totals for every country in your photo library
+• The past 180 or 365 days, a calendar year, a UK or US tax year, or any dates you choose
+• Breakdowns by state and county, or the local equivalent
+• Midnights as well as days, for rules that count nights
+
+WATCH THE SCHENGEN LIMIT
+• See how many of your 90 days in any 180 you've used
+• Find out the last day you could stay
+
+SEE HOW SOLID EACH NUMBER IS
+• Days are marked as shown by photos, likely, or unknown
+• Impossible journeys are flagged, such as a photo somebody else took
+• Correct any day by hand, including days at sea
+• Export one row per day as a CSV file
+
+FIND YOUR PHOTOS BY PLACE
+• Browse photos by country, state or county, grouped by day
+• Find every photo taken at one spot, and choose how far around to look
+
+PRIVATE
+Your photos stay on your Mac, and the app never changes or uploads them. To name places, it sends rounded coordinates to Apple Maps, without dates or photos. There's no account to create.
+
+GOOD TO KNOW
+The app needs photos with location data and full access to your Photos library. Counts are estimates based on your photos, not legal, tax or immigration advice. Check anything important against your own records and the official rules.
