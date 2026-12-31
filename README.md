@@ -1,4 +1,4 @@
-# Where Was I
+# AOK-DaysThere
 
 A Mac app that reads the dates and locations in your Photos library and works out which country you were in each day. Needs macOS 26 or later and Xcode.
 

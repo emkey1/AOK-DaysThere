@@ -1,19 +1,21 @@
 #!/bin/bash
-# Builds WhereWasI.app next to this script. Pass "run" to open it afterwards.
+# Builds AOK-DaysThere.app next to this script. Pass "run" to open it afterwards.
 set -euo pipefail
 cd "$(dirname "$0")"
 swift build -c release --product WhereWasI
-APP=WhereWasI.app
+APP=AOK-DaysThere.app
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
-cp "$(swift build -c release --show-bin-path)/WhereWasI" "$APP/Contents/MacOS/"
+cp "$(swift build -c release --show-bin-path)/WhereWasI" "$APP/Contents/MacOS/AOK-DaysThere"
+# The app was first called Where Was I. Its identifier and data folder keep that name, so the
+# Photos permission, corrections and looked-up places carry over.
 cat > "$APP/Contents/Info.plist" <<'P'
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
 <key>CFBundleIdentifier</key><string>local.wherewasi.app</string>
-<key>CFBundleName</key><string>Where Was I</string>
-<key>CFBundleExecutable</key><string>WhereWasI</string>
+<key>CFBundleName</key><string>AOK-DaysThere</string>
+<key>CFBundleExecutable</key><string>AOK-DaysThere</string>
 <key>CFBundleIconFile</key><string>AppIcon</string>
 <key>CFBundleIconName</key><string>AppIcon</string>
 <key>CFBundlePackageType</key><string>APPL</string>

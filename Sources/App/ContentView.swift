@@ -72,7 +72,7 @@ struct ContentView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color.page)
         .foregroundStyle(Color.ink)
-        .navigationTitle("Where Was I")
+        .navigationTitle("AOK-DaysThere")
         .onAppear {
             guard store.isDemo else { return }
             let args = CommandLine.arguments
@@ -307,7 +307,7 @@ private struct Status: View {
             Label(notice, systemImage: "exclamationmark.circle").font(.callout).foregroundStyle(Color.ink2)
         }
         if store.photosStalled {
-            Label("Photos has stopped answering, so pictures may be missing. Your day counts aren't affected. Quit Where Was I and open it again.",
+            Label("Photos has stopped answering, so pictures may be missing. Your day counts aren't affected. Quit AOK-DaysThere and open it again.",
                   systemImage: "exclamationmark.circle").font(.callout)
         }
         if store.limitedAccess {
@@ -352,7 +352,7 @@ private struct Denied: View {
         ContentUnavailableView {
             Label("No access to Photos", systemImage: "photo.badge.exclamationmark")
         } description: {
-            Text("Turn on Where Was I in System Settings, Privacy & Security, Photos. Then try again.")
+            Text("Turn on AOK-DaysThere in System Settings, Privacy & Security, Photos. Then try again.")
         } actions: {
             Button("Open System Settings") {
                 NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Photos")!)

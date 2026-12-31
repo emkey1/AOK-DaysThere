@@ -6,7 +6,7 @@ struct WhereWasIApp: App {
     @State private var store = Store(demo: CommandLine.arguments.contains("--demo"))
 
     var body: some Scene {
-        Window("Where Was I", id: "main") {
+        Window("AOK-DaysThere", id: "main") {
             ContentView(store: store)
                 .frame(minWidth: 860, minHeight: 620)
                 .overlay(alignment: .bottom) { CopyStatus(copier: store.copier) }
