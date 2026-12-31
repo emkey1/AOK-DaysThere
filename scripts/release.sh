@@ -55,6 +55,10 @@ notarize)
 dmg)
   newest
   xcodebuild -exportNotarizedApp -archivePath "$archive" -exportPath "$scratch/app" >"$scratch/n.log" 2>&1 || {
+    # Xcode says "processing" even when the last upload never reached Apple, so look at that too.
+    if /usr/libexec/PlistBuddy -c "Print Distributions:0:uploadEvent:state" "$archive/Info.plist" 2>/dev/null | grep -q errors; then
+      print -u2 "The last upload failed. Run scripts/release.sh notarize again."; exit 1
+    fi
     print -u2 "Not notarized yet:"; grep -iE "error" "$scratch/n.log" >&2; exit 1; }
   app="$scratch/app/$name.app"
   codesign --verify --strict --deep "$app"
