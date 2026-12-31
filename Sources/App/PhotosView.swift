@@ -119,7 +119,15 @@ struct PhotoGrid: View {
                 Thumbnail(sighting: photo, flagged: flagged.contains(photo.id)) {
                     if store.photosStalled != $0 { store.photosStalled = $0 }
                 }
+                    .overlay {
+                        if store.chosen == photo.id {
+                            RoundedRectangle(cornerRadius: 4).strokeBorder(.white, lineWidth: 5)
+                            RoundedRectangle(cornerRadius: 4).strokeBorder(Color.accentFill, lineWidth: 3)
+                        }
+                    }
                     .onTapGesture(count: 2) { open(photo) }
+                    // Alongside the double-click, so choosing a photo doesn't wait to see if one is coming.
+                    .simultaneousGesture(TapGesture().onEnded { store.chosen = photo.id })
                     .contextMenu {
                         Button("Open") { open(photo) }
                         Button("Copy") { store.copier.copy(photo.id) }
@@ -132,7 +140,7 @@ struct PhotoGrid: View {
                     }
                     .accessibilityElement()
                     .accessibilityLabel("Photo, \(photo.caption)")
-                    .accessibilityAddTraits(.isButton)
+                    .accessibilityAddTraits(store.chosen == photo.id ? [.isButton, .isSelected] : .isButton)
                     .accessibilityAction { open(photo) }
             }
         }
@@ -141,6 +149,19 @@ struct PhotoGrid: View {
     private func open(_ photo: Sighting) {
         store.viewer.show(photo, in: sequence())
         openWindow(id: "viewer")
+    }
+}
+
+extension View {
+    /// Command-C copies the photo that was clicked. `place` is what the window shows: when that
+    /// changes, the photo may be out of sight, so nothing is chosen any more.
+    func copiesChosenPhoto(_ store: Store, in place: some Equatable) -> some View {
+        background {
+            Button("Copy Photo") { if let id = store.chosen { store.copier.copy(id) } }
+                .keyboardShortcut("c").disabled(store.chosen == nil)
+                .opacity(0).accessibilityHidden(true)
+        }
+        .onChange(of: place) { store.chosen = nil }
     }
 }
 

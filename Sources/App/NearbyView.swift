@@ -27,6 +27,8 @@ struct NearbyWindow: View {
         .frame(minWidth: 620, maxWidth: .infinity, minHeight: 420, maxHeight: .infinity)
         .background(Color.surface)
         .foregroundStyle(Color.ink)
+        .overlay(alignment: .bottom) { CopyStatus(copier: store.copier) }
+        .copiesChosenPhoto(store, in: store.spot?.id)
     }
 
     private func results(_ spot: Sighting) -> some View {

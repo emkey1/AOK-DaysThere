@@ -58,6 +58,8 @@ final class Store {
 
     /// The photo whose surroundings are being shown.
     var spot: Sighting?
+    /// The photo last clicked, which Command-C copies.
+    var chosen: String?
     @ObservationIgnored private var lastNearby: (timeline: Timeline, spot: Sighting, nearby: Nearby)?
 
     func nearby(_ spot: Sighting) -> Nearby {

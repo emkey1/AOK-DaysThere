@@ -111,6 +111,7 @@ struct ContentView: View {
                 overview(summary)
             }
         }
+        .copiesChosenPhoto(store, in: [AnyHashable(area), span, showingPhotos, selected])
         .inspector(isPresented: Binding(get: { selected != nil }, set: { if !$0 { selected = nil } })) {
             if let selected {
                 DayDetail(store: store, day: selected, countries: countries)

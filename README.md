@@ -37,7 +37,7 @@ Visitors may spend 90 days in any 180 in the Schengen Area. The gauge under the 
 
 ## Looking at photos
 
-Choose Photos at the top of the window to see everything from one country, state or county, grouped by day. Double-click a photo to open it. Left and right arrows move through the list, Esc closes, and pinching or double-clicking zooms.
+Choose Photos at the top of the window to see everything from one country, state or county, grouped by day. Click a photo and press ⌘C to copy it, then paste it into Finder, Mail or another app. Double-click a photo to open it. Left and right arrows move through the list, Esc closes, and pinching or double-clicking zooms.
 
 The viewer shows the best copy on this Mac. With Optimize Mac Storage on, that is often smaller than the original. The original is fetched from iCloud only when you click Download Original.
 
