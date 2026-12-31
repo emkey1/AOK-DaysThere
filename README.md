@@ -2,6 +2,8 @@
 
 A Mac app that reads the dates and locations in your Photos library and works out which country you were in each day. Needs macOS 26 or later and Xcode.
 
+[Support](https://emkey1.github.io/AOK-DaysThere/) · [Privacy policy](https://emkey1.github.io/AOK-DaysThere/privacy/). Both pages are in `docs`.
+
     ./build.sh run     # build and open
     swift test         # test the counting rules
 
