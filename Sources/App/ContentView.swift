@@ -35,6 +35,7 @@ struct ContentView: View {
     @State private var goingTo = false
     @State private var exporting = false
     @State private var showingPhotos = false
+    @Environment(\.openWindow) private var openWindow
 
     private var area: Area { region ?? Area(country) }
 
@@ -76,10 +77,19 @@ struct ContentView: View {
         .onAppear {
             guard store.isDemo else { return }
             let args = CommandLine.arguments
+            // These choose what scripts/screenshots.sh takes pictures of.
+            if args.contains("--light") { NSApp.appearance = NSAppearance(named: .aqua) }
+            if args.contains("--clean") { choose(Area("GB")) }
             if args.contains("--all") { period = .all }
             if args.contains("--region") { choose(Area("GB", "England")) }
             if args.contains("--photos") { showingPhotos = true }
             if args.contains("--day") { selected = Day.today - 70 }
+            if args.contains("--schengen") { openStay() }
+            if let code = args.first(where: { $0.hasPrefix("--country=") })?.dropFirst(10) { choose(Area(String(code))) }
+            if args.contains("--nearby"), let spot = store.sightings.last(where: { $0.id.hasPrefix("demo-London") }) {
+                store.spot = spot
+                openWindow(id: "nearby")
+            }
         }
     }
 
@@ -293,7 +303,8 @@ private struct Status: View {
     let store: Store
 
     var body: some View {
-        if store.isDemo {
+        // Left out of the App Store pictures.
+        if store.isDemo, !CommandLine.arguments.contains("--clean") {
             Label("Sample data. These trips are invented.", systemImage: "info.circle").foregroundStyle(Color.ink2)
         }
         if store.isLookingUp {

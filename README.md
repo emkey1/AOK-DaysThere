@@ -50,3 +50,5 @@ The app runs in Apple's sandbox. Looked-up places and corrections are saved in `
 ## Releases
 
 `build.sh` makes a copy for this Mac. `scripts/release.sh` makes the ones for other people, notarized for sharing directly or packaged for TestFlight, from `Xcode/AOK-DaysThere.xcodeproj`. The steps are at the top of the script.
+
+`scripts/screenshots.sh` makes the App Store pictures from invented sample trips, and `scripts/upload-screenshots.py` adds them to the draft in App Store Connect. To see the sample trips yourself, run `open -a AOK-DaysThere --args --demo`.
