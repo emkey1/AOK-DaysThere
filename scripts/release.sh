@@ -92,5 +92,5 @@ upload)
   id=$(grep -o "Delivery UUID: .*" "$scratch/upload.log" | cut -d" " -f3)
   print "Uploaded. To see when Apple has processed it (BUILD-STATUS: VALID):"
   print "xcrun altool --build-status --delivery-id $id --apiKey $key --apiIssuer \"\$(cat ~/.appstoreconnect/issuer_id)\"" ;;
-*) sed -n '2,12p' "$0"; exit 2 ;;
+*) sed -n '2,11p' "$0"; exit 2 ;;
 esac
