@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AOK-DaysThere support</title>
+<meta name="description" content="Help with AOK-DaysThere, the Mac app that counts your days in each country from your photos.">
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 17px/1.6 -apple-system, system-ui, sans-serif; max-width: 42rem; margin: 0 auto; padding: 2.5rem 1.25rem 4rem; }
+  h1 { font-size: 1.9rem; line-height: 1.2; margin: 0 0 .5rem; }
+  h2 { font-size: 1.25rem; margin: 2.25rem 0 .5rem; }
+  h3 { font-size: 1rem; margin: 1.5rem 0 .25rem; }
+  p, ul { margin: .5rem 0; }
+  li { margin: .35rem 0; }
+  a { color: light-dark(#0b57d0, #8ab4f8); }
+  .quiet { color: light-dark(#5a6070, #a3a9b8); }
+  code { font-size: .88em; overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<h1>AOK-DaysThere support</h1>
+<p>AOK-DaysThere is a Mac app that uses the dates and locations in your Photos library to work out which country you were in each day. It needs macOS 26 or later.</p>
+
+<h2>Contact</h2>
+<p>For help, or to report a problem, write to [CONTACT].</p>
+<p>If a day is wrong, say what the app showed and where you really were. Screenshots can include your photos and locations, so check them before you send any.</p>
+
+<h2>Common questions</h2>
+
+<h3>The app says it has no access to Photos, or days are missing</h3>
+<p>Open System Settings, then Privacy &amp; Security, then Photos, and give AOK-DaysThere full access. If you shared only some photos, the app can only count the days in those.</p>
+
+<h3>The counts keep changing</h3>
+<p>The first time, the app has to look up a name for each place in your library, starting with the past year. With a large library this can take a while. The counts settle when the progress bar goes away.</p>
+
+<h3>A photo I just took isn't there</h3>
+<p>Photos from your phone have to reach this Mac through iCloud first. After that they are added within a few seconds while the app is open. To read the whole library again, press ⌘R.</p>
+
+<h3>What does “likely” mean?</h3>
+<p>You took no photos with a location that day, but the photos before and after are from the same country. You can choose how long a gap to fill, or turn this off, with “Fill gaps up to” at the top of the window. Days the app can't work out are marked unknown and are not counted.</p>
+
+<h3>What does “impossible travel” mean?</h3>
+<p>Two photos are too far apart for the time between them. Usually somebody else took one of them. Right-click that photo and choose Not Mine, Ignore This Photo.</p>
+
+<h3>A day is wrong. Can I change it?</h3>
+<p>Yes. Click the day in the calendar, then Correct This Day. Your correction always beats the photos, and you can undo it later.</p>
+
+<h3>Why does one day count for two countries?</h3>
+<p>Any part of a day counts, so a travel day can count for both. If the rule you're checking counts nights, use the midnights figure instead.</p>
+
+<h3>Can I rely on the Schengen or tax numbers?</h3>
+<p>Treat them as a guide. They are estimates based on your photos, not legal, tax or immigration advice. The app doesn't know about residence permits, long-stay visas or citizenship. Check anything important against your own records and the official rules. The European Commission has its own <a href="https://home-affairs.ec.europa.eu/policies/schengen/border-crossing/short-stay-calculator_en">short-stay calculator</a>.</p>
+
+<h3>Does the app change or delete my photos?</h3>
+<p>No. Ignoring a photo or correcting a day only changes what the app counts.</p>
+
+<h3>How do I remove the app and its data?</h3>
+<p>Quit the app and move it to the Trash. Your corrections and the places it looked up are in <code>~/Library/Containers/com.oneopa.AOK-DaysThere</code>. To remove those too, choose Go to Folder from the Go menu in Finder, enter <code>~/Library/Containers</code>, and delete the AOK-DaysThere folder. Your photos aren't affected.</p>
+
+<h2>Privacy</h2>
+<p>Your photos stay on your Mac. The <a href="privacy/">privacy policy</a> has the details.</p>
+</body>
+</html>
