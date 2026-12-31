@@ -1,3 +1,5 @@
 .build/
 AOK-DaysThere.app/
 .DS_Store
+xcuserdata/
+dist/

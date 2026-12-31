@@ -63,7 +63,7 @@ final class Copier {
 
     /// Copies are kept here until the next one, so that pasting later still works.
     private nonisolated static var folder: URL {
-        URL.cachesDirectory.appending(path: "WhereWasI/Copies", directoryHint: .isDirectory)
+        URL.cachesDirectory.appending(path: "AOK-DaysThere/Copies", directoryHint: .isDirectory)
     }
 
     private nonisolated static func file(for id: String,

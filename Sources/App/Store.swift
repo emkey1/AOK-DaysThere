@@ -263,7 +263,7 @@ final class Store {
     // MARK: Disk
 
     private static let file = URL.applicationSupportDirectory
-        .appending(path: "WhereWasI/data.json")
+        .appending(path: "AOK-DaysThere/data.json")
 
     private func load() {
         guard let data = try? Data(contentsOf: Self.file) else { return }

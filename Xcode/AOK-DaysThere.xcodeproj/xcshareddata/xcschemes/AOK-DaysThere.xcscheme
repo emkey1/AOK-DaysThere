@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Scheme LastUpgradeVersion = "2700" version = "1.7">
+   <BuildAction parallelizeBuildables = "YES" buildImplicitDependencies = "YES"><BuildActionEntries>
+      <BuildActionEntry buildForTesting = "YES" buildForRunning = "YES" buildForProfiling = "YES" buildForArchiving = "YES" buildForAnalyzing = "YES"><BuildableReference BuildableIdentifier = "primary" BlueprintIdentifier = "AD0000000000000000000501" BuildableName = "AOK-DaysThere.app" BlueprintName = "AOK-DaysThere" ReferencedContainer = "container:AOK-DaysThere.xcodeproj"></BuildableReference></BuildActionEntry>
+   </BuildActionEntries></BuildAction>
+   <LaunchAction buildConfiguration = "Debug"><BuildableProductRunnable><BuildableReference BuildableIdentifier = "primary" BlueprintIdentifier = "AD0000000000000000000501" BuildableName = "AOK-DaysThere.app" BlueprintName = "AOK-DaysThere" ReferencedContainer = "container:AOK-DaysThere.xcodeproj"></BuildableReference></BuildableProductRunnable></LaunchAction>
+   <ProfileAction buildConfiguration = "Release"><BuildableProductRunnable><BuildableReference BuildableIdentifier = "primary" BlueprintIdentifier = "AD0000000000000000000501" BuildableName = "AOK-DaysThere.app" BlueprintName = "AOK-DaysThere" ReferencedContainer = "container:AOK-DaysThere.xcodeproj"></BuildableReference></BuildableProductRunnable></ProfileAction>
+   <AnalyzeAction buildConfiguration = "Debug"></AnalyzeAction>
+   <ArchiveAction buildConfiguration = "Release" revealArchiveInOrganizer = "YES"></ArchiveAction>
+</Scheme>

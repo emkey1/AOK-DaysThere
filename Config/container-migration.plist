@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<!-- macOS moves this into the sandbox the first time the app opens. It is where the app kept its
+     data before it had a sandbox, when it was called Where Was I. -->
+<key>Move</key>
+<array>
+<array><string>${ApplicationSupport}/WhereWasI</string><string>${ApplicationSupport}/AOK-DaysThere</string></array>
+</array>
+</dict></plist>

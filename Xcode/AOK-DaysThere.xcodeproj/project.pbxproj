@@ -1,0 +1,127 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+		AD0000000000000000000101 /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = AD0000000000000000000201; };
+		AD0000000000000000000102 /* container-migration.plist in Resources */ = {isa = PBXBuildFile; fileRef = AD0000000000000000000202; };
+		AD0000000000000000000103 /* Core in Frameworks */ = {isa = PBXBuildFile; productRef = AD0000000000000000000901; };
+		AD0000000000000000000201 /* AppIcon.icon */ = {isa = PBXFileReference; lastKnownFileType = folder.iconcomposer.icon; name = AppIcon.icon; path = ../Icon/AppIcon.icon; sourceTree = SOURCE_ROOT; };
+		AD0000000000000000000202 /* container-migration.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = "container-migration.plist"; path = "../Config/container-migration.plist"; sourceTree = SOURCE_ROOT; };
+		AD0000000000000000000203 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = Info.plist; path = ../Config/Info.plist; sourceTree = SOURCE_ROOT; };
+		AD0000000000000000000204 /* AOK-DaysThere.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; name = "AOK-DaysThere.entitlements"; path = "../Config/AOK-DaysThere.entitlements"; sourceTree = SOURCE_ROOT; };
+		AD0000000000000000000205 /* AOK-DaysThere.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "AOK-DaysThere.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		AD0000000000000000000206 /* App */ = {isa = PBXFileSystemSynchronizedRootGroup; name = App; path = ../Sources/App; sourceTree = SOURCE_ROOT; };
+		AD0000000000000000000301 /* Frameworks */ = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (AD0000000000000000000103); runOnlyForDeploymentPostprocessing = 0; };
+		AD0000000000000000000302 /* Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		AD0000000000000000000303 /* Resources */ = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (AD0000000000000000000101, AD0000000000000000000102); runOnlyForDeploymentPostprocessing = 0; };
+		AD0000000000000000000401 = {isa = PBXGroup; children = (AD0000000000000000000206, AD0000000000000000000203, AD0000000000000000000204, AD0000000000000000000202, AD0000000000000000000201, AD0000000000000000000402); sourceTree = "<group>"; };
+		AD0000000000000000000402 /* Products */ = {isa = PBXGroup; children = (AD0000000000000000000205); name = Products; sourceTree = "<group>"; };
+		AD0000000000000000000501 /* AOK-DaysThere */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = AD0000000000000000000802;
+			buildPhases = (AD0000000000000000000302, AD0000000000000000000301, AD0000000000000000000303);
+			buildRules = ();
+			dependencies = ();
+			fileSystemSynchronizedGroups = (AD0000000000000000000206);
+			name = "AOK-DaysThere";
+			packageProductDependencies = (AD0000000000000000000901);
+			productName = "AOK-DaysThere";
+			productReference = AD0000000000000000000205;
+			productType = "com.apple.product-type.application";
+		};
+		AD0000000000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {BuildIndependentTargetsInParallel = 1; LastSwiftUpdateCheck = 2700; LastUpgradeCheck = 2700; };
+			buildConfigurationList = AD0000000000000000000801;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (en, Base);
+			mainGroup = AD0000000000000000000401;
+			packageReferences = (AD0000000000000000000902);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = AD0000000000000000000402;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (AD0000000000000000000501);
+		};
+		AD0000000000000000000701 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
+				SDKROOT = macosx;
+				SWIFT_VERSION = 6.0;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ONLY_ACTIVE_ARCH = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		AD0000000000000000000702 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
+				SDKROOT = macosx;
+				SWIFT_VERSION = 6.0;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+			};
+			name = Release;
+		};
+		AD0000000000000000000703 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = "$(SRCROOT)/../Config/AOK-DaysThere.entitlements";
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = UYU5FM4LQ4;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = "$(SRCROOT)/../Config/Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = "com.oneopa.AOK-DaysThere";
+				PRODUCT_NAME = "AOK-DaysThere";
+			};
+			name = Debug;
+		};
+		AD0000000000000000000704 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = "$(SRCROOT)/../Config/AOK-DaysThere.entitlements";
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = UYU5FM4LQ4;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = "$(SRCROOT)/../Config/Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = "com.oneopa.AOK-DaysThere";
+				PRODUCT_NAME = "AOK-DaysThere";
+			};
+			name = Release;
+		};
+		AD0000000000000000000801 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (AD0000000000000000000701, AD0000000000000000000702);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		AD0000000000000000000802 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (AD0000000000000000000703, AD0000000000000000000704);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		AD0000000000000000000901 /* Core */ = {isa = XCSwiftPackageProductDependency; package = AD0000000000000000000902; productName = Core; };
+		AD0000000000000000000902 /* XCLocalSwiftPackageReference ".." */ = {isa = XCLocalSwiftPackageReference; relativePath = ..; };
+	};
+	rootObject = AD0000000000000000000001 /* Project object */;
+}
