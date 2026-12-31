@@ -5,7 +5,9 @@
 #   scripts/release.sh notarize     send the newest archive to Apple to be notarized (Developer ID)
 #   scripts/release.sh dmg          once notarized: export the app, check it, make dist/*.dmg
 #   scripts/release.sh testflight   make the signed App Store package in dist/, without sending it
-#   scripts/release.sh upload       send the newest archive to App Store Connect, for TestFlight
+#   scripts/release.sh upload       check that package with Apple and send it, for TestFlight
+# Uploading uses the App Store Connect API key in ~/.appstoreconnect (private_keys and issuer_id),
+# because Xcode's own upload can't look up this account ("Actor/relationships/providerId").
 # Before each upload, raise CFBundleVersion in Config/Info.plist: Apple takes each number once.
 set -euo pipefail
 cd "${0:A:h}/.."
@@ -78,7 +80,17 @@ testflight)
   print "dist/$name-$version-$build.pkg" ;;
 upload)
   newest
-  export_archive app-store-connect upload "$scratch/export"
-  print "Sent to App Store Connect. It shows up in TestFlight after Apple has processed it." ;;
-*) sed -n '2,10p' "$0"; exit 2 ;;
+  pkg="dist/$name-$version-$build.pkg"
+  [[ -f $pkg ]] || { print -u2 "No $pkg yet. Run scripts/release.sh testflight first."; exit 1; }
+  keys=(~/.appstoreconnect/private_keys/AuthKey_*.p8(N))
+  (( $#keys )) || { print -u2 "No API key in ~/.appstoreconnect/private_keys."; exit 1; }
+  key=${${keys[1]:t:r}#AuthKey_}
+  auth=(--apiKey "$key" --apiIssuer "$(<~/.appstoreconnect/issuer_id)")
+  run validate xcrun altool --validate-app -f "$pkg" -t macos $auth
+  print "Apple's check passed. Uploading…"
+  run upload xcrun altool --upload-app -f "$pkg" -t macos $auth
+  id=$(grep -o "Delivery UUID: .*" "$scratch/upload.log" | cut -d" " -f3)
+  print "Uploaded. To see when Apple has processed it (BUILD-STATUS: VALID):"
+  print "xcrun altool --build-status --delivery-id $id --apiKey $key --apiIssuer \"\$(cat ~/.appstoreconnect/issuer_id)\"" ;;
+*) sed -n '2,12p' "$0"; exit 2 ;;
 esac
