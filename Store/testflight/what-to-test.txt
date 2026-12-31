@@ -1,0 +1,19 @@
+Thanks for trying AOK-DaysThere.
+
+Getting started: click Scan My Photos and choose full access when macOS asks. With limited access, days will be missing. Looking up place names can take a while the first time, and the counts will change until it finishes.
+
+New in build 2: click a photo and press Command-C to copy it.
+
+What would help most:
+
+1. Check a trip you remember. Are the country and number of days right?
+2. Look at days marked as likely, unknown or impossible travel. Do they make sense?
+3. If a day is wrong, correct it. Does the total update?
+4. Take a photo and let it sync to your Mac with the app open. Does it appear by itself?
+5. Right-click a photo and choose Show Photos Taken Here, then move the distance slider.
+6. Copy a photo and paste it into Finder, Mail or another app.
+7. Export a CSV file and open it in a spreadsheet.
+
+With a very large library, please tell me roughly how many photos you have and whether the app felt slow.
+
+When reporting a wrong day, say what the app showed and where you really were. Screenshots can include your photos and locations, so check them before sending.

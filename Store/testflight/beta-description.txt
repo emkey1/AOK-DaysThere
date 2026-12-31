@@ -1,0 +1,18 @@
+AOK-DaysThere works out where you were on any day, using the dates and locations already in your Photos library.
+
+It's for anyone who has to count days: for tax residence, for visa limits, or just to settle when that trip was.
+
+• See how many days you spent in each country over the past 180 or 365 days, a calendar or tax year, or any dates you choose
+• Break a country down by state and county, or the local equivalent
+• Keep an eye on the Schengen 90 days in any 180 limit
+• Look up a single date to see where you were
+• Browse your photos by place and day, or find every photo taken at one spot
+• Correct any day by hand, and export the results as a CSV file
+
+Days between photos are marked as likely or unknown, so you can see how solid each number is.
+
+Your photos stay on your Mac. The app never changes or uploads them. To name places, it sends rounded coordinates to Apple Maps, without dates or photos.
+
+The counts are estimates based on your photos, not legal or tax advice. Check anything important against your own records.
+
+Needs macOS 26 or later, and photos that have location data.

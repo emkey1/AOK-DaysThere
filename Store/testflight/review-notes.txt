@@ -1,0 +1,9 @@
+No account or sign-in is needed.
+
+The app reads the date and location of photos in the user's Photos library, so it needs full Photos access and photos that contain location data.
+
+To see it with sample data and no photos, quit the app, then run this in Terminal:
+
+open -a AOK-DaysThere --args --demo
+
+Photos are never modified or uploaded. The app uses Apple Maps to turn rounded coordinates into place names.
